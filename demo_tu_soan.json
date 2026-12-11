@@ -1,0 +1,153 @@
+{
+  "metadata": {
+    "title": "Bộ bài tự soạn cho bản demo công khai (không lấy từ dữ liệu nhóm)",
+    "grade": 6
+  },
+  "problems": [
+    {
+      "id": "DEMO_001",
+      "skill": "Lũy thừa với số mũ tự nhiên",
+      "difficulty": "L1",
+      "problem": "Tính và viết kết quả dưới dạng một số: $2^3 \\cdot 2^2$",
+      "answer": "32",
+      "answer_type": "number",
+      "hints": [
+        "Hai lũy thừa này có cùng cơ số là bao nhiêu?",
+        "Khi nhân hai lũy thừa cùng cơ số, ta làm gì với các số mũ: cộng hay nhân?",
+        "Em viết gọn thành $2^{?}$ rồi tính giá trị nhé."
+      ],
+      "solution": ["$2^3 \\cdot 2^2 = 2^{3+2} = 2^5$", "$2^5 = 32$"],
+      "known_errors": [
+        {"answer": "64", "error_code": "F7", "question": "Có phải em đã **nhân** hai số mũ 3 và 2 không? Em thử viết $2^3$ và $2^2$ thành tích các thừa số 2 rồi đếm xem có bao nhiêu thừa số 2."},
+        {"answer": "1024", "error_code": "C14", "question": "Có phải em đã nhân hai cơ số 2 · 2 = 4 rồi mới cộng số mũ không? Khi nhân lũy thừa cùng cơ số, cơ số có thay đổi không em?"}
+      ]
+    },
+    {
+      "id": "DEMO_002",
+      "skill": "Thứ tự thực hiện phép tính",
+      "difficulty": "L1",
+      "problem": "Tính: $18 - 6 : 3 + 2$",
+      "answer": "18",
+      "answer_type": "number",
+      "hints": [
+        "Trong biểu thức có những phép tính nào? Phép nào phải làm trước?",
+        "Em tính $6 : 3$ trước, rồi mới làm phép cộng, trừ.",
+        "Với cộng và trừ, em làm lần lượt từ trái sang phải."
+      ],
+      "solution": ["$6 : 3 = 2$", "$18 - 2 + 2 = 16 + 2 = 18$"],
+      "known_errors": [
+        {"answer": "6", "error_code": "P5", "question": "Có phải em đã làm $18 - 6$ trước rồi mới chia cho 3 không? Trong biểu thức không có ngoặc, phép chia và phép trừ, phép nào được làm trước?"},
+        {"answer": "14", "error_code": "P4", "question": "Có phải em đã tính $2 + 2$ trước rồi lấy 18 trừ đi kết quả không? Biểu thức này không có dấu ngoặc, vậy cộng và trừ làm theo thứ tự nào?"}
+      ]
+    },
+    {
+      "id": "DEMO_003",
+      "skill": "Tập hợp – cách cho tập hợp",
+      "difficulty": "L2",
+      "problem": "Viết tập hợp $A$ các số tự nhiên lớn hơn 3 và không lớn hơn 7 bằng cách liệt kê phần tử. (Ví dụ cách nhập: {1; 2; 3})",
+      "answer": "{4; 5; 6; 7}",
+      "answer_type": "set",
+      "hints": [
+        "\"Lớn hơn 3\" thì số 3 có thuộc $A$ không?",
+        "\"Không lớn hơn 7\" nghĩa là nhỏ hơn 7, hay nhỏ hơn **hoặc bằng** 7?",
+        "Em liệt kê các số tự nhiên $x$ thỏa mãn $3 < x \\le 7$."
+      ],
+      "solution": ["$x \\in \\mathbb{N}$, $3 < x \\le 7$", "$A = \\{4; 5; 6; 7\\}$"],
+      "known_errors": [
+        {"answer": "{4; 5; 6}", "error_code": "W1", "question": "Em đọc lại cụm \"không lớn hơn 7\" nhé: số 7 có lớn hơn 7 không? Vậy 7 có thỏa mãn không?"},
+        {"answer": "{3; 4; 5; 6; 7}", "error_code": "W1", "question": "Đề bài nói \"lớn hơn 3\". Số 3 có lớn hơn 3 không em?"}
+      ]
+    },
+    {
+      "id": "DEMO_004",
+      "skill": "Ước chung lớn nhất",
+      "difficulty": "L2",
+      "problem": "Tìm ƯCLN(12, 18).",
+      "answer": "6",
+      "answer_type": "number",
+      "hints": [
+        "Em liệt kê các ước của 12 và các ước của 18.",
+        "Những số nào vừa là ước của 12, vừa là ước của 18?",
+        "Trong các ước chung đó, số nào lớn nhất?"
+      ],
+      "solution": ["$12 = 2^2 \\cdot 3$, $18 = 2 \\cdot 3^2$", "ƯCLN$(12, 18) = 2 \\cdot 3 = 6$"],
+      "known_errors": [
+        {"answer": "36", "error_code": "F5", "question": "36 có phải là **ước** của 12 không em? Có thể em đang nhầm ƯCLN với BCNN. Em đọc lại xem đề hỏi ước hay bội nhé."},
+        {"answer": "3", "error_code": "R1", "question": "3 đúng là một ước chung của 12 và 18. Nhưng em đã xét hết các ước chung chưa? Còn ước chung nào lớn hơn 3 không?"},
+        {"answer": "2", "error_code": "R1", "question": "2 đúng là một ước chung của 12 và 18. Nhưng em đã xét hết các ước chung chưa? Còn ước chung nào lớn hơn 2 không?"}
+      ]
+    },
+    {
+      "id": "DEMO_005",
+      "skill": "Bội chung nhỏ nhất",
+      "difficulty": "L2",
+      "problem": "Tìm BCNN(4, 6).",
+      "answer": "12",
+      "answer_type": "number",
+      "hints": [
+        "Em viết vài bội đầu tiên (khác 0) của 4 và của 6.",
+        "Số nào xuất hiện ở cả hai dãy bội?",
+        "Trong các bội chung khác 0, số nào nhỏ nhất?"
+      ],
+      "solution": ["B(4) = {0; 4; 8; 12; 16; ...}, B(6) = {0; 6; 12; 18; ...}", "BCNN$(4, 6) = 12$"],
+      "known_errors": [
+        {"answer": "24", "error_code": "F7", "question": "24 đúng là một bội chung của 4 và 6. Nhưng có phải em đã lấy luôn tích $4 \\cdot 6$ không? Em thử tìm xem có bội chung nào nhỏ hơn 24 không."},
+        {"answer": "2", "error_code": "F5", "question": "2 có phải là **bội** của 4 không em? Có thể em đang nhầm BCNN với ƯCLN."}
+      ]
+    },
+    {
+      "id": "DEMO_006",
+      "skill": "Phép cộng số nguyên",
+      "difficulty": "L1",
+      "problem": "Tính: $(-7) + 4$",
+      "answer": "-3",
+      "answer_type": "number",
+      "hints": [
+        "Hai số này cùng dấu hay khác dấu?",
+        "Với hai số khác dấu, em lấy số lớn trừ số nhỏ (không kể dấu): $7 - 4 = ?$",
+        "Kết quả mang dấu của số có phần số tự nhiên lớn hơn. Đó là số $-7$ hay số $4$?"
+      ],
+      "solution": ["Hai số khác dấu: $7 - 4 = 3$", "Số $-7$ có phần số tự nhiên lớn hơn nên kết quả mang dấu trừ: $-3$"],
+      "known_errors": [
+        {"answer": "3", "error_code": "P3", "question": "Phần số 3 em tính đúng rồi. Còn dấu thì sao: số nào \"mạnh hơn\", $-7$ hay $4$? Hình dung em nợ 7 nghìn và có 4 nghìn: em còn nợ hay còn dư?"},
+        {"answer": "-11", "error_code": "F7", "question": "Có phải em đã cộng $7 + 4$ như khi hai số cùng dấu không? Em xem lại: $-7$ và $4$ cùng dấu hay khác dấu?"}
+      ]
+    },
+    {
+      "id": "DEMO_007",
+      "skill": "Phép cộng phân số",
+      "difficulty": "L2",
+      "problem": "Tính: $\\dfrac{3}{4} + \\dfrac{1}{6}$ (Ví dụ cách nhập phân số: 5/7)",
+      "answer": "11/12",
+      "answer_type": "number",
+      "hints": [
+        "Hai phân số này đã cùng mẫu chưa?",
+        "Mẫu chung nhỏ nhất của 4 và 6 là bao nhiêu?",
+        "Em quy đồng cả hai phân số về mẫu 12, rồi cộng các tử số."
+      ],
+      "solution": ["$\\dfrac{3}{4} = \\dfrac{9}{12}$, $\\dfrac{1}{6} = \\dfrac{2}{12}$", "$\\dfrac{9}{12} + \\dfrac{2}{12} = \\dfrac{11}{12}$"],
+      "known_errors": [
+        {"answer": "4/10", "error_code": "C4", "question": "Có phải em đã cộng tử với tử, mẫu với mẫu không? Em thử nghĩ: $\\frac{1}{2} + \\frac{1}{2}$ bằng bao nhiêu, có bằng $\\frac{2}{4}$ không?"},
+        {"answer": "4/24", "error_code": "P9", "question": "Mẫu 24 là mẫu chung rồi, nhưng khi quy đồng thì tử số có phải nhân lên không em? Em thử kiểm tra lại $\\frac{3}{4} = \\frac{?}{24}$."}
+      ]
+    },
+    {
+      "id": "DEMO_008",
+      "skill": "Bài toán về phân số",
+      "difficulty": "L3",
+      "problem": "Lớp 6A có 40 học sinh, trong đó $\\dfrac{3}{8}$ số học sinh thích bóng đá. Hỏi lớp có bao nhiêu học sinh thích bóng đá?",
+      "answer": "15",
+      "answer_type": "number",
+      "hints": [
+        "Đề cho biết tổng số học sinh và một phân số. Đề hỏi tìm gì?",
+        "Muốn tìm $\\frac{3}{8}$ của 40, ta làm phép tính gì?",
+        "Em tính $40 \\cdot \\frac{3}{8}$ nhé."
+      ],
+      "solution": ["Số học sinh thích bóng đá: $40 \\cdot \\dfrac{3}{8} = 15$ (học sinh)"],
+      "known_errors": [
+        {"answer": "25", "error_code": "A2", "question": "25 là số học sinh **không** thích bóng đá đúng không em? Em đọc lại xem đề hỏi số học sinh nào nhé."},
+        {"answer": "5", "error_code": "P24", "question": "5 là $\\frac{1}{8}$ của 40. Đề hỏi $\\frac{3}{8}$, vậy em còn thiếu bước nào?"}
+      ]
+    }
+  ]
+}
