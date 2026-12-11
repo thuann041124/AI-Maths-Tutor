@@ -330,20 +330,22 @@ h4 { font-weight: 800 !important; font-size: 1.45rem !important; line-height: 1.
 # 5. TRANG
 # =====================================================================
 ss = st.session_state
-ss.setdefault("trang_thai", {})   # id bài -> trạng thái làm bài trong phiên
+# Tên khóa có số phiên bản: đổi cấu trúc thì tăng số, tránh lỗi do dữ liệu cũ còn trong trình duyệt
+KHOA = "trang_thai_v2"
+ss.setdefault(KHOA, {})   # id bài -> trạng thái làm bài trong phiên
 
 # ---- Thanh bên ----
 lang = st.sidebar.radio("🌐 Language / Ngôn ngữ", ["en", "vi"], horizontal=True,
                         format_func=lambda x: "English" if x == "en" else "Tiếng Việt", key="lang")
 t = T[lang]
 st.sidebar.markdown(f"## 🧮 {t['title']}")
-nhan = [f"{'✅ ' if ss.trang_thai.get(b['id'], {}).get('dung') else ''}{b['skill'][lang]}" for b in BAI]
+nhan = [f"{'✅ ' if ss[KHOA].get(b['id'], {}).get('dung') else ''}{b['skill'][lang]}" for b in BAI]
 chon = st.sidebar.radio(t["choose"], range(len(BAI)), format_func=lambda i: nhan[i], key="chon_bai")
-so_dung = sum(1 for v in ss.trang_thai.values() if v.get("dung"))
+so_dung = sum(1 for v in ss[KHOA].values() if v.get("dung"))
 st.sidebar.progress(so_dung / len(BAI), text=t["done"].format(a=so_dung, b=len(BAI)))
 
 bai = BAI[chon]
-tt = ss.trang_thai.setdefault(bai["id"], {"so_lan": 0, "goi_y": 0, "dung": False, "phan_hoi": None})
+tt = ss[KHOA].setdefault(bai["id"], {"so_lan": 0, "goi_y": 0, "dung": False, "phan_hoi": None})
 
 # ---- Tiêu đề ----
 st.markdown(f'<div class="hero"><h1>🧮 {t["title"]}</h1><p>{t["tagline"]}</p></div>', unsafe_allow_html=True)
@@ -373,7 +375,7 @@ if nop and tra_loi.strip():
         tt["phan_hoi"] = ("error", "pattern", loi) if loi else ("error", "wrong_generic", None)
 
 # Phản hồi lưu theo "khóa" nên đổi ngôn ngữ vẫn hiển thị đúng
-if tt["phan_hoi"]:
+if tt.get("phan_hoi") and len(tt["phan_hoi"]) == 3:
     kieu, khoa, loi = tt["phan_hoi"]
     if loi:
         nhom = t["groups"][loi["code"][0]]
