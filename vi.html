@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI4Edu Toán 8</title>
+<meta name="claude:search" content="Bản demo ứng dụng học Toán lớp 8 theo chương trình GDPT 2018, có gia sư AI dẫn dắt học sinh giải từng bước và hỏi lại vì sao học sinh sai. Có phòng mô hình hóa với bài toán thực tế, ngân hàng bài tập gắn nhãn năng lực, biểu đồ tiến bộ của học sinh và bảng điều khiển cho giáo viên. Giao diện kiểu hệ thống quản lý học tập với thanh điều hướng bên trái.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0e1424);--panel:light-dark(#ffffff,#161e33);--side:light-dark(#ffffff,#121a2d);
+--ink:light-dark(#141a2b,#e9edf7);--mute:light-dark(#5b6478,#9aa5bd);--line:light-dark(#e3e7f0,#26304a);
+--pri:light-dark(#2453e6,#6f93ff);--pri-soft:light-dark(#e8eeff,#1c2a52);--acc:light-dark(#ff5a3c,#ff7d63);
+--td:light-dark(#2453e6,#7d9bff);--gq:light-dark(#d98a00,#ffbe3d);--mh:light-dark(#e5304f,#ff6f86);
+--ok:light-dark(#14905a,#45cf8f);--bad:light-dark(#d92d20,#ff7b70);--warn:light-dark(#b76e00,#ffbe3d);
+--fs-xs:13px;--fs-s:14px;--fs-b:16px;--fs-h3:18px;--fs-h2:22px;--fs-h1:32px;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-b)/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:var(--fs-h1);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+h2{font-size:var(--fs-h2);line-height:1.25;font-weight:700}
+h3{font-size:var(--fs-h3);line-height:1.35;font-weight:700}
+small,.s{font-size:var(--fs-s)}.xs{font-size:var(--fs-xs)}.mute{color:var(--mute)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+/* khung ứng dụng */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;height:64px;padding:0 20px;background:var(--side);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;color:var(--ink)}
+.logo b{color:var(--acc)}
+.role{margin-left:auto;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}
+.role button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:600;font-size:var(--fs-s);min-height:36px}
+.role button[aria-pressed=true]{background:var(--pri);color:#fff}
+.lang{font-size:var(--fs-s);font-weight:600;color:var(--pri);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+.me{display:flex;align-items:center;gap:10px;font-size:var(--fs-s)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:var(--fs-s);background:var(--pri-soft);color:var(--pri);flex:none}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100% - 64px)}
+nav.side{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:64px;height:calc(100vh - 64px)}
+nav.side .grp{font-size:var(--fs-xs);color:var(--mute);padding:12px 12px 4px;font-weight:600}
+nav.side a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;min-height:44px}
+nav.side a svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.side a:hover{background:var(--bg)}
+nav.side a.on{background:var(--pri-soft);color:var(--pri);font-weight:700}
+nav.side .foot{margin-top:auto;font-size:var(--fs-xs);color:var(--mute);padding:12px}
+main{padding:28px clamp(16px,3vw,36px) 48px;max-width:1280px;width:100%}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:24px}
+.head p{color:var(--mute);max-width:70ch;margin-top:6px}
+.head .act{margin-left:auto}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}nav.side{position:sticky;top:64px;z-index:4;height:auto;flex-direction:row;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line)}nav.side .grp,nav.side .foot{display:none}nav.side a{flex:none;white-space:nowrap}.me span{display:none}}
+@media(max-width:520px){.logo span{display:none}.top{gap:10px;padding:0 12px}}
+/* thành phần */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--pri)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:var(--fs-s)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:var(--fs-xs);font-weight:600;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tag.TD{background:color-mix(in srgb,var(--td) 14%,transparent);color:var(--td);border-color:transparent}
+.tag.GQ{background:color-mix(in srgb,var(--gq) 16%,transparent);color:var(--gq);border-color:transparent}
+.tag.MH{background:color-mix(in srgb,var(--mh) 14%,transparent);color:var(--mh);border-color:transparent}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.kpi b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.kpi span{font-size:var(--fs-s);color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 40px;gap:12px;align-items:center;padding:7px 0;font-size:var(--fs-s)}
+.row .n{text-align:right;font-weight:700}
+.row .tag{white-space:normal}
+.tri{max-width:320px;margin:8px auto 0}
+.cyc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.cyc div{border:2px solid var(--mh);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.cyc div.dn{background:color-mix(in srgb,var(--mh) 12%,var(--panel))}
+.cyc div.on{background:var(--mh);color:#fff}
+.cyc b{display:block;font-size:var(--fs-h3)}
+.cyc i{display:block;font-style:normal;font-weight:700;font-size:var(--fs-s);color:var(--mh);margin:4px 0}
+.cyc div.on i,.cyc div.on span{color:#fff}
+.cyc span{font-size:var(--fs-s);color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-s)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:var(--fs-xs);color:var(--mute);font-weight:600}
+.note{font-size:var(--fs-xs);color:var(--mute);margin-top:10px}
+.sec{margin-top:28px}
+.sec>h2{margin-bottom:14px}
+select,input[type=text],input[type=number],textarea{font-size:16px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:88px;resize:vertical}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.filters select{width:auto;min-width:180px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border-radius:18px;overflow:hidden;background:var(--pri);color:#fff;border:0;padding:0}
+.hero .txt{padding:28px;display:flex;flex-direction:column;gap:12px}
+.hero .txt p{opacity:.92;max-width:52ch}
+.hero .btn{background:#fff;color:#1d3fbf;border-color:#fff;align-self:flex-start}
+.hero .pic{background:#163aa8;min-height:240px}
+.hero .pic svg{width:100%;height:100%;display:block}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+/* gia sư */
+.tutor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+@media(max-width:1100px){.tutor{grid-template-columns:minmax(0,1fr)}}
+.prob{font-size:var(--fs-b)}
+.prob .st{background:var(--bg);border-radius:12px;padding:14px 16px;margin:12px 0}
+.steps{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.steps i{flex:1 1 24px;height:8px;border-radius:99px;background:var(--line)}
+.steps i.ok{background:var(--ok)}.steps i.help{background:var(--warn)}.steps i.cur{background:var(--pri)}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:560px;overflow-y:auto;padding:4px 2px 8px}
+.msg{max-width:88%;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.5}
+.msg.ai{background:var(--bg);border:1px solid var(--line);border-top-left-radius:4px}
+.msg.hs{align-self:flex-end;background:var(--pri);color:#fff;border-top-right-radius:4px}
+.msg .act{display:block;font-size:var(--fs-xs);font-weight:700;color:var(--mute);margin-bottom:4px}
+.msg.sys{align-self:center;background:none;color:var(--mute);font-size:var(--fs-xs);padding:2px}
+.inbox{border-top:1px solid var(--line);margin-top:12px;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.inbox .q{font-weight:600}
+.choices{display:grid;gap:8px}
+.choices button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;min-height:44px;font-size:15px}
+.choices button:hover{border-color:var(--pri)}
+.line{display:flex;gap:10px;flex-wrap:wrap}.line>input{flex:1 1 160px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px dashed var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:var(--fs-s);min-height:36px}
+.aibadge{font-size:var(--fs-xs);font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.aibadge.live{color:var(--ok);border-color:var(--ok)}
+/* mạch kiến thức */
+.strand{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.strand>header{padding:16px 20px;color:#fff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.topic{padding:14px 20px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:16px;align-items:center}
+.topic ul{margin:6px 0 0;padding-left:18px;font-size:var(--fs-s);color:var(--mute)}
+@media(max-width:600px){.topic{grid-template-columns:minmax(0,1fr)}}
+/* nhiệt */
+.heat td,.heat th{padding:8px 6px;text-align:center;white-space:nowrap}
+.heat td:first-child,.heat th:first-child{text-align:left}
+.heat td.c{font-weight:700;font-size:var(--fs-xs);border-radius:6px}
+.cycle{width:100%;height:auto;display:block}
+.alert{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--mute);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.chart{width:100%;height:260px;display:block}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-size:var(--fs-s);min-height:36px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel)}
+summary{cursor:pointer;font-weight:600}
+pre{background:var(--bg);border-radius:10px;padding:14px;font-size:13px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#tong-quan" aria-label="AI4Edu Toán 8">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2453e6"/><path d="M8 25 L15 11 L21 21 L28 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="9" r="3.2" fill="#ff5a3c"/></svg>
+    <span>AI4Edu <b>Toán 8</b></span>
+  </a>
+  <div class="role" role="group" aria-label="Vai trò">
+    <button id="r-hs" aria-pressed="true">Học sinh</button>
+    <button id="r-gv" aria-pressed="false">Giáo viên</button>
+  </div>
+  <a class="lang" id="lang" href="index.html" hreflang="en">English</a>
+  <div class="me"><div class="av" id="me-av">MA</div><span id="me-name">Nguyễn Minh An · 8A1</span></div>
+</header>
+<div class="shell">
+  <nav class="side" id="nav" aria-label="Điều hướng"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<script>
+{
+/* ================= DỮ LIỆU KHUNG ================= */
+const COMP={
+ TD:{name:'Tư duy và lập luận toán học',ind:[
+  ['TD1','Thực hiện được các thao tác tư duy: so sánh, phân tích, tổng hợp, đặc biệt hóa, khái quát hóa, tương tự, quy nạp, diễn dịch','Specialising, Generalising, Classifying','SMP7, SMP8','Reasoning'],
+  ['TD2','Chỉ ra được chứng cứ, lí lẽ và biết lập luận hợp lí trước khi kết luận','Conjecturing, Convincing','SMP3','Reasoning'],
+  ['TD3','Giải thích hoặc điều chỉnh được cách thức giải quyết vấn đề về phương diện toán học','Critiquing, Improving','SMP3, SMP6','Interpret']]},
+ GQ:{name:'Giải quyết vấn đề toán học',ind:[
+  ['GQ1','Nhận biết, phát hiện được vấn đề cần giải quyết bằng toán học','Characterising','SMP1','Formulate'],
+  ['GQ2','Lựa chọn, đề xuất được cách thức, giải pháp giải quyết vấn đề','Conjecturing','SMP1, SMP5','Formulate'],
+  ['GQ3','Sử dụng được kiến thức, kĩ năng toán học tương thích (kể cả công cụ, thuật toán) để giải quyết vấn đề','Specialising','SMP5, SMP6','Employ'],
+  ['GQ4','Đánh giá được giải pháp đề ra và khái quát hóa cho vấn đề tương tự','Generalising, Improving','SMP1, SMP8','Evaluate']]},
+ MH:{name:'Mô hình hóa toán học',ind:[
+  ['MH1.1','Nhận diện và mô tả tình huống thực tiễn: xác định đại lượng, dữ kiện cốt lõi, loại bỏ thông tin nhiễu','Characterising','SMP1, SMP4','Formulate'],
+  ['MH1.2','Chuyển hóa tình huống thành bài toán: đặt ẩn, chọn đơn vị, đặt giả thiết đơn giản hóa','Specialising','SMP4','Formulate'],
+  ['MH1.3','Thiết lập mô hình toán học: công thức, phương trình, hàm số, bảng, đồ thị, hình vẽ','Generalising','SMP4','Formulate'],
+  ['MH2','Giải quyết được vấn đề toán học trong mô hình đã thiết lập','Specialising','SMP4, SMP5','Employ'],
+  ['MH3','Thể hiện và đánh giá lời giải trong ngữ cảnh thực tế, cải tiến mô hình nếu chưa phù hợp','Critiquing, Improving','SMP4','Interpret & Evaluate']]}
+};
+const IND=Object.values(COMP).flatMap(c=>c.ind.map(i=>i[0]));
+const grpOf=c=>c.slice(0,2);
+const ERRG={F:'Kiến thức/sự kiện',P:'Quy trình/thao tác',C:'Khái niệm',W:'Đọc hiểu/mô hình hóa',R:'Suy luận',A:'Đáp án/hoàn thiện'};
+
+/* Mạch kiến thức CTPT 2018 lớp 8, kèm chương SGK Kết nối tri thức và số bài trong kho của nhóm */
+const STRANDS=[
+ {id:'sds',name:'Số và Đại số',color:'#2453e6',topics:[
+  {id:'dathuc',name:'Đa thức nhiều biến và các phép toán',ch:'Chương I',bank:74,y:['Nhận biết được các khái niệm về đơn thức, đa thức nhiều biến.','Thực hiện được các phép tính: phép cộng, phép trừ, phép nhân các đa thức nhiều biến trong những trường hợp đơn giản.']},
+  {id:'hdt',name:'Hằng đẳng thức đáng nhớ, phân tích đa thức thành nhân tử',ch:'Chương II',bank:72,y:['Mô tả được các hằng đẳng thức: bình phương của tổng và hiệu; hiệu hai bình phương; lập phương của tổng và hiệu; tổng và hiệu hai lập phương.','Vận dụng được các hằng đẳng thức để phân tích đa thức thành nhân tử.']},
+  {id:'phanthuc',name:'Phân thức đại số',ch:'Chương VI',bank:94,y:['Nhận biết được các khái niệm cơ bản về phân thức đại số: định nghĩa; điều kiện xác định; giá trị của phân thức đại số; hai phân thức bằng nhau.','Thực hiện được các phép tính: phép cộng, phép trừ, phép nhân, phép chia đối với hai phân thức đại số.']},
+  {id:'pt',name:'Phương trình bậc nhất một ẩn',ch:'Chương VII',bank:41,y:['Hiểu được khái niệm phương trình bậc nhất một ẩn và cách giải.','Giải quyết được một số vấn đề thực tiễn gắn với phương trình bậc nhất.']},
+  {id:'hamso',name:'Hàm số và đồ thị, hàm số bậc nhất',ch:'Chương VII',bank:48,y:['Nhận biết được những mô hình thực tế dẫn đến khái niệm hàm số.','Vận dụng được hàm số bậc nhất và đồ thị vào giải quyết một số bài toán thực tiễn.']}]},
+ {id:'hhdl',name:'Hình học và Đo lường',color:'#e5304f',topics:[
+  {id:'chop',name:'Hình chóp tam giác đều, hình chóp tứ giác đều',ch:'Chương X',bank:0,y:['Tính được diện tích xung quanh, thể tích của một hình chóp tam giác đều và hình chóp tứ giác đều.','Giải quyết được một số vấn đề thực tiễn gắn với việc tính thể tích, diện tích xung quanh của hình chóp.']},
+  {id:'pytago',name:'Định lí Pythagore',ch:'Chương IX',bank:0,y:['Giải thích được định lí Pythagore.','Giải quyết được một số vấn đề thực tiễn gắn với việc vận dụng định lí Pythagore.']},
+  {id:'tugiac',name:'Tứ giác và các tứ giác đặc biệt',ch:'Chương III',bank:0,y:['Giải thích được định lí về tổng các góc trong một tứ giác lồi bằng 360°.','Nhận biết được dấu hiệu để một tứ giác là hình bình hành, hình chữ nhật, hình thoi, hình vuông.']},
+  {id:'thales',name:'Định lí Thalès trong tam giác',ch:'Chương IV',bank:0,y:['Giải thích được định lí Thalès trong tam giác (định lí thuận và đảo).','Giải quyết được một số vấn đề thực tiễn gắn với việc vận dụng định lí Thalès.']},
+  {id:'dongdang',name:'Tam giác đồng dạng, hình đồng dạng',ch:'Chương IX',bank:0,y:['Giải thích được các trường hợp đồng dạng của hai tam giác, của hai tam giác vuông.','Giải quyết được một số vấn đề thực tiễn: đo gián tiếp chiều cao của vật; tính khoảng cách giữa hai vị trí.']}]},
+ {id:'tkxs',name:'Thống kê và Xác suất',color:'#d98a00',topics:[
+  {id:'dulieu',name:'Thu thập, biểu diễn và phân tích dữ liệu',ch:'Chương V',bank:0,y:['Chứng tỏ được tính hợp lí của dữ liệu theo các tiêu chí toán học đơn giản.','Phát hiện được vấn đề hoặc quy luật đơn giản dựa trên phân tích các số liệu thu được.']},
+  {id:'xacsuat',name:'Xác suất của biến cố',ch:'Chương VIII',bank:0,y:['Sử dụng được tỉ số để mô tả xác suất của một biến cố ngẫu nhiên trong một số ví dụ đơn giản.','Nhận biết được mối liên hệ giữa xác suất thực nghiệm của một biến cố với xác suất của biến cố đó.']}]}
+];
+const TOPIC={};STRANDS.forEach(s=>s.topics.forEach(t=>{TOPIC[t.id]={...t,strand:s}}));
+
+/* Ngân hàng bài tập demo (tự soạn, chưa dùng dữ liệu của nhóm) */
+const BANK=[
+ {id:'yagi',t:'Lũ sông Hồng sau bão Yagi: khi nào chạm báo động 3?',topic:'hamso',lv:'L3',c:['MH1.1','MH1.2','MH1.3','MH2','MH3','TD2'],ctx:'Thực tế Việt Nam',ai:1},
+ {id:'cay',t:'Cây gãy sau bão: chỗ gãy cách mặt đất bao xa?',topic:'pytago',lv:'L3',c:['MH1.1','MH1.3','GQ3','MH2','MH3'],ctx:'Thực tế Việt Nam',ai:1},
+ {id:'hdt',t:'Bạn Nam viết (x − 5)² = x² − 25. Đúng hay sai?',topic:'hdt',lv:'L2',c:['TD2','TD1','GQ3','TD3'],ctx:'Thuần toán',ai:1},
+ {id:'b4',t:'Cước xe công nghệ: lập hàm số tiền phải trả theo số km',topic:'hamso',lv:'L2',c:['MH1.2','MH1.3','MH2'],ctx:'Thực tế Việt Nam'},
+ {id:'b5',t:'Pha nước muối sinh lí 0,9% từ dung dịch 3%',topic:'pt',lv:'L3',c:['MH1.2','MH1.3','GQ3'],ctx:'Liên môn Hóa học'},
+ {id:'b6',t:'Đo gián tiếp chiều cao cột cờ bằng bóng nắng',topic:'dongdang',lv:'L3',c:['MH1.1','MH1.3','MH3'],ctx:'Thực tế Việt Nam'},
+ {id:'b7',t:'Tính bề rộng một khúc sông khi không thể sang bờ bên kia',topic:'thales',lv:'L3',c:['GQ2','MH1.3','MH2'],ctx:'Thực tế'},
+ {id:'b8',t:'Lều trại hình chóp tứ giác đều: cần bao nhiêu m² vải?',topic:'chop',lv:'L2',c:['MH1.1','GQ3','MH3'],ctx:'Thực tế'},
+ {id:'b9',t:'Biểu đồ chỉ số AQI một tuần: số liệu nào không hợp lí?',topic:'dulieu',lv:'L2',c:['TD2','GQ1','MH3'],ctx:'Thực tế Việt Nam'},
+ {id:'b10',t:'Tung đồng xu 100 lần: so sánh xác suất thực nghiệm và lí thuyết',topic:'xacsuat',lv:'L2',c:['TD1','TD2','GQ4'],ctx:'Thực nghiệm'},
+ {id:'b11',t:'Chứng minh giá trị biểu thức không phụ thuộc vào x',topic:'dathuc',lv:'L3',c:['TD2','TD3','GQ3'],ctx:'Thuần toán'},
+ {id:'b12',t:'Tứ giác có hai đường chéo cắt nhau tại trung điểm mỗi đường là hình gì?',topic:'tugiac',lv:'L2',c:['TD1','TD2'],ctx:'Thuần toán'},
+ {id:'b13',t:'Hai vòi nước cùng chảy: biểu diễn năng suất bằng phân thức',topic:'phanthuc',lv:'L3',c:['MH1.2','MH1.3','MH2'],ctx:'Thực tế'},
+ {id:'b14',t:'Phân tích 4x² − 12x + 9 thành nhân tử và giải thích vì sao chọn hằng đẳng thức đó',topic:'hdt',lv:'L2',c:['TD1','GQ2','GQ3'],ctx:'Thuần toán'}
+];
+
+/* ================= BÀI GIẢNG TỪNG BƯỚC CHO GIA SƯ AI ================= */
+const PROBS={
+ yagi:{title:'Lũ sông Hồng sau bão Yagi',topic:'hamso',
+  text:'Bão Yagi đổ bộ vào Quảng Ninh – Hải Phòng ngày 7/9/2024. Mưa lớn sau bão làm nước sông Hồng tại Hà Nội lên nhanh. Lúc 11 giờ ngày 11/9/2024, mực nước tại trạm Long Biên là 11,10 m và đang lên khoảng 8 cm mỗi giờ. Mức báo động 3 tại đây là 11,50 m.',
+  ask:'Nếu nước tiếp tục lên đều như vậy, khi nào mực nước chạm báo động 3? Mô hình này có đáng tin không?',
+  src:[['Tuổi Trẻ, 11/9/2024','https://tuoitre.vn/nuoc-song-hong-tai-ha-noi-dat-11-22m-lu-co-xu-huong-chung-lai-20240911173559339.htm'],['VnExpress, 11/9/2024','https://vnexpress.net/dien-bien-mua-lu-ngay-11-9-4791534.html']],
+  steps:[
+   {c:'MH1.1',phase:1,q:'Bước 1 · Nhận diện. Bài toán yêu cầu dự đoán đại lượng nào thay đổi theo thời gian?',type:'choice',
+    opts:['Mực nước sông h (mét) theo thời gian t (giờ)','Tốc độ gió của cơn bão','Lượng mưa tại Hà Nội','Số hộ dân phải sơ tán'],ans:0,
+    ok:'Chính xác. Thông tin về nơi bão đổ bộ là bối cảnh, còn đại lượng ta cần mô hình hóa là mực nước h theo thời gian t.',
+    w:{1:{code:'W',d:'Chọn thông tin gây nhiễu thay cho đại lượng cần tìm',why:'Em chọn tốc độ gió. Câu hỏi cuối bài hỏi “khi nào mực nước chạm báo động 3”. Em đọc thấy chi tiết nào khiến em nghĩ đến tốc độ gió?',link:'Ở bước nhận diện, ta gạch chân câu hỏi chính rồi tìm đại lượng xuất hiện trong câu hỏi đó. Thông tin về bão là bối cảnh, không phải đại lượng cần tính.',re:'Đọc lại câu hỏi cuối bài: đại lượng nào được so sánh với mốc 11,50 m?'}},
+    gen:{why:'Em có thể cho biết vì sao em chọn đáp án này không?',link:'Đại lượng cần mô hình hóa là đại lượng xuất hiện trong câu hỏi và có số liệu thay đổi theo thời gian.',re:'Trong đề, số liệu nào có đơn vị mét và thay đổi mỗi giờ?'},
+    hint:['Gạch chân câu hỏi cuối bài.','Mốc 11,50 m là mốc của đại lượng nào?']},
+   {c:'MH1.3',phase:1,q:'Bước 2 · Thiết lập mô hình. Gọi t là số giờ tính từ 11 giờ ngày 11/9. Công thức nào mô tả mực nước h (m)?',type:'choice',
+    opts:['h = 11,10 + 0,08t','h = 11,10 + 8t','h = 0,08 + 11,10t','h = 11,50 − 0,08t'],ans:0,
+    ok:'Đúng. Đây là hàm số bậc nhất h = at + b với b = 11,10 (mực nước ban đầu) và a = 0,08 (mét mỗi giờ). Hệ số a cho biết nước lên nhanh hay chậm.',
+    w:{1:{code:'W',d:'Không thống nhất đơn vị (cm/h với m)',why:'Em dùng 8t. Thử thay t = 1: sau 1 giờ nước cao 19,10 m. Em thấy con số đó có hợp lí không? Vì sao em dùng số 8?',link:'Trong một công thức, mọi đại lượng phải cùng đơn vị. h tính bằng mét nên 8 cm/h phải đổi thành 0,08 m/h.',re:'8 cm bằng bao nhiêu mét? Khi đó công thức đúng là gì?'},
+       2:{code:'C18',d:'Xác định a, b theo thứ tự xuất hiện thay vì vai trò',why:'Em đặt 0,08 làm số hạng tự do và 11,10 làm hệ số của t. Em dựa vào đâu để xếp như vậy?',link:'Trong y = ax + b, b là giá trị khi x = 0 (mực nước lúc bắt đầu), a là lượng thay đổi khi x tăng 1 đơn vị (mỗi giờ lên bao nhiêu).',re:'Lúc t = 0, mực nước là bao nhiêu? Mỗi giờ nước lên bao nhiêu mét?'},
+       3:{code:'W',d:'Đảo chiều biến thiên (nước lên thành nước xuống)',why:'Công thức em chọn làm h giảm khi t tăng. Trong đề nước đang lên hay xuống? Em chọn công thức này vì sao?',link:'Nước lên thì h tăng theo t, nên hệ số a phải dương.',re:'Mốc ban đầu là 11,10 m hay 11,50 m?'}},
+    gen:{why:'Em giải thích giúp vì sao em chọn công thức này?',link:'Hàm số bậc nhất y = ax + b: b là giá trị ban đầu, a là lượng thay đổi sau mỗi đơn vị.',re:'Mực nước ban đầu là bao nhiêu và mỗi giờ tăng bao nhiêu mét?'},
+    hint:['Lúc t = 0 thì h = ?','8 cm = 0,08 m.']},
+   {c:'MH2',phase:2,q:'Bước 3 · Giải trong mô hình. Nước chạm báo động 3 khi 11,10 + 0,08t = 11,50. Tìm t (giờ).',type:'num',ans:5,tol:0.001,
+    ok:'Đúng. 0,08t = 0,40 nên t = 0,40 : 0,08 = 5.',
+    w:{0.4:{code:'P16',d:'Chuyển vế xong nhưng quên chia cho hệ số của t',why:'Em ra 0,4. Đó là giá trị của biểu thức nào trong phương trình: t hay 0,08t?',link:'Giải ax = b (a ≠ 0) thì x = b : a. Sau khi chuyển vế ta mới có 0,08t = 0,40, còn phải chia cho 0,08.',re:'Từ 0,08t = 0,40, t bằng bao nhiêu?'},
+       0.2:{code:'P1',d:'Chia ngược (lấy hệ số chia cho vế phải)',why:'Em ra 0,2. Em đã lấy số nào chia cho số nào?',link:'Từ ax = b suy ra x = b : a, không phải a : b. Kiểm tra lại bằng cách thay t vừa tìm vào 0,08t.',re:'0,40 : 0,08 bằng bao nhiêu?'},
+       50:{code:'P1',d:'Sai vị trí dấu phẩy khi chia số thập phân',why:'Em ra 50. Thử thay t = 50 vào 0,08t xem có ra 0,40 không? Em chia thế nào?',link:'Chia hai số thập phân: nhân cả số bị chia và số chia với 100 để có 40 : 8.',re:'40 : 8 bằng bao nhiêu?'}},
+    gen:{why:'Em trình bày các bước em đã làm để ra kết quả này nhé?',link:'Giải phương trình bậc nhất: chuyển hạng tử tự do sang vế phải (đổi dấu), rồi chia hai vế cho hệ số của ẩn.',re:'Sau khi chuyển 11,10 sang vế phải, ta được phương trình nào?'},
+    hint:['Chuyển 11,10 sang vế phải.','0,08t = 0,40.']},
+   {c:'MH3',phase:3,q:'Bước 4 · Diễn giải. Theo mô hình, nước chạm báo động 3 vào lúc mấy giờ ngày 11/9? (nhập số giờ)',type:'num',ans:16,tol:0.001,
+    ok:'Đúng. t = 5 là thời lượng tính từ 11 giờ, nên thời điểm là 11 + 5 = 16 giờ.',
+    w:{5:{code:'W',d:'Nhầm thời lượng t với thời điểm thực tế',why:'Em trả lời 5 giờ. Nhưng t được tính từ lúc nào? 5 giờ sáng ngày 11/9 thì nước đã ở mức bao nhiêu?',link:'Khi diễn giải, phải trả nghiệm về đúng ý nghĩa thực tế của ẩn: t là số giờ kể từ 11 giờ.',re:'11 giờ cộng thêm 5 giờ là mấy giờ?'}},
+    gen:{why:'Em giải thích cách em ra con số này nhé?',link:'Nghiệm t là khoảng thời gian tính từ mốc 11 giờ.',re:'Mốc bắt đầu tính t là mấy giờ?'},
+    hint:['t tính từ 11 giờ.']},
+   {c:'MH3',phase:4,q:'Bước 5 · Đối chiếu thực tế. Lúc 17 giờ, trạm Long Biên đo được 11,22 m, nước chưa chạm báo động 3. Tốc độ lên trung bình từ 11 giờ đến 17 giờ là bao nhiêu cm/h?',type:'num',ans:2,tol:0.001,
+    ok:'Đúng. Nước chỉ lên 12 cm trong 6 giờ, tức 2 cm/h, chậm hơn nhiều so với 8 cm/h mà mô hình giả định.',
+    w:{12:{code:'W',d:'Tính độ tăng nhưng chưa chia cho thời gian',why:'12 là số cm nước lên trong cả khoảng thời gian. “Tốc độ” cần thêm thông tin gì nữa?',link:'Tốc độ thay đổi trung bình = độ thay đổi : thời gian, giống hệ số góc a của hàm số bậc nhất.',re:'Từ 11 giờ đến 17 giờ là bao nhiêu giờ? 12 cm chia cho số giờ đó là bao nhiêu?'},
+       0.02:{code:'A',d:'Đúng giá trị nhưng sai đơn vị yêu cầu',why:'0,02 là tốc độ theo đơn vị nào? Đề hỏi theo cm/h.',link:'Đọc kĩ đơn vị đề yêu cầu trước khi ghi đáp số: 0,02 m = 2 cm.',re:'Đổi 0,02 m/h sang cm/h.'}},
+    gen:{why:'Em trình bày cách tính của em nhé?',link:'Tốc độ trung bình = (11,22 − 11,10) : (17 − 11).',re:'Nước lên bao nhiêu cm trong mấy giờ?'},
+    hint:['11,22 − 11,10 = 0,12 m = 12 cm.','17 − 11 = 6 giờ.']},
+   {c:'MH3',c2:'TD2',phase:4,q:'Bước 6 · Đánh giá và cải tiến mô hình. Vì sao mô hình ban đầu dự báo sai? Em sẽ điều chỉnh mô hình thế nào?',type:'text',
+    kw:['chậm','chững','không đều','thay đổi','hồ','xả','mưa','giảm','khác nhau','không phải lúc nào'],
+    model:'Mô hình bậc nhất giả định nước lên đều 8 cm/h mãi, nhưng thực tế tốc độ lên giảm dần (mưa giảm, hồ chứa điều tiết, nước thoát ra hạ lưu), nên lũ chững lại quanh 11,2–11,3 m. Có thể cập nhật mô hình theo số liệu mới (h = 11,10 + 0,02t) và dự báo lại sau mỗi vài giờ, hoặc dùng mô hình tăng chậm dần rồi đạt đỉnh.',
+    ok:'Em đã thấy giới hạn của mô hình: mỗi mô hình chỉ đúng trong một khoảng và phải cập nhật khi có số liệu mới. Đây là bước quan trọng nhất của mô hình hóa.'}
+  ]},
+ cay:{title:'Cây gãy sau bão',topic:'pytago',
+  text:'Bão Yagi làm gãy đổ hàng chục nghìn cây xanh ở Hà Nội. Một cây thẳng đứng cao 9 m bị gió đánh gãy ngang thân, phần ngọn đổ xuống chạm đất tại điểm cách gốc 3 m (phần gãy vẫn dính vào thân).',
+  ask:'Chỗ gãy cách mặt đất bao nhiêu mét?',fig:'tree',
+  steps:[
+   {c:'MH1.1',phase:1,q:'Bước 1 · Nhận diện. Gọi x (m) là chiều cao chỗ gãy. Phần ngọn bị gãy dài bao nhiêu?',type:'choice',opts:['9 − x','9','x','9 + x'],ans:0,
+    ok:'Đúng. Cả cây dài 9 m, phần thân còn đứng dài x nên phần ngọn dài 9 − x.',
+    w:{1:{code:'W8',d:'Ghép sai mô hình: coi phần ngọn dài bằng cả cây',why:'Em cho rằng phần ngọn dài 9 m. Vậy phần thân còn đứng dài bao nhiêu?',link:'Cây gãy thành hai đoạn, tổng độ dài hai đoạn bằng chiều cao ban đầu.',re:'Nếu thân còn đứng dài x thì phần ngọn dài bao nhiêu?'}},
+    gen:{why:'Em giải thích cách em nghĩ nhé?',link:'Hai đoạn của cây sau khi gãy có tổng độ dài bằng 9 m.',re:'Thân còn đứng dài x thì phần còn lại dài bao nhiêu?'},hint:['Tổng hai đoạn là 9 m.']},
+   {c:'MH1.3',phase:1,q:'Bước 2 · Thiết lập mô hình. Thân cây, mặt đất và phần ngọn tạo thành tam giác vuông. Phương trình nào đúng?',type:'choice',
+    opts:['x² + 3² = (9 − x)²','x + 3 = 9 − x','x² + (9 − x)² = 3²','x² + 3² = 9²'],ans:0,
+    ok:'Đúng. Góc vuông ở gốc cây, cạnh huyền là phần ngọn bị gãy dài 9 − x.',
+    w:{1:{code:'F8',d:'Áp dụng sai định lí Pythagore (cộng độ dài thay vì bình phương)',why:'Em cộng thẳng các độ dài. Định lí Pythagore phát biểu về độ dài hay về bình phương độ dài?',link:'Định lí Pythagore: trong tam giác vuông, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông.',re:'Viết lại hệ thức với các bình phương.'},
+       2:{code:'C',d:'Xác định sai cạnh huyền',why:'Em đặt 3 m là cạnh huyền. Cạnh huyền nằm đối diện góc nào?',link:'Cạnh huyền đối diện góc vuông và là cạnh dài nhất. Góc vuông ở gốc cây (thân vuông góc mặt đất).',re:'Góc vuông ở đâu? Cạnh nào đối diện góc đó?'},
+       3:{code:'W8',d:'Dùng chiều cao cả cây làm cạnh huyền',why:'Cạnh huyền 9 m ứng với đoạn nào trên hình?',link:'Sau khi gãy, cạnh huyền là phần ngọn dài 9 − x, không phải cả cây.',re:'Cạnh huyền dài bao nhiêu theo x?'}},
+    gen:{why:'Em chọn phương trình này vì sao?',link:'Định lí Pythagore: a² + b² = c², c là cạnh huyền.',re:'Hai cạnh góc vuông là đoạn nào?'},hint:['Góc vuông ở gốc cây.','Cạnh huyền là phần ngọn.']},
+   {c:'GQ3',phase:2,q:'Bước 3 · Biến đổi. Khai triển (9 − x)² rồi rút gọn, em được phương trình nào?',type:'choice',
+    opts:['18x = 72','2x² = 72','0x = 72','18x = 90'],ans:0,
+    ok:'Đúng. x² + 9 = 81 − 18x + x², hai vế đều có x² nên triệt tiêu: 18x = 72.',
+    w:{1:{code:'F6',d:'Nhớ sai hằng đẳng thức: (a − b)² = a² − b²',why:'Em ra 2x² = 72, tức là em khai triển (9 − x)² = 81 − x². Em đã dùng hằng đẳng thức nào?',link:'(a − b)² = a² − 2ab + b². Thiếu hạng tử −2ab là lỗi rất hay gặp. Thử a = 9, b = 1: (9 − 1)² = 64, còn 81 − 1 = 80.',re:'Khai triển lại (9 − x)² theo đúng hằng đẳng thức.'},
+       2:{code:'F6',d:'Thiếu hạng tử 2ab khi khai triển',why:'Em ra 0x = 72. Trong khai triển (9 − x)² của em có hạng tử chứa x mũ 1 không?',link:'(a − b)² = a² − 2ab + b², hạng tử giữa là −2·9·x = −18x.',re:'Hạng tử giữa của (9 − x)² là gì?'},
+       3:{code:'P1',d:'Cộng sai khi chuyển vế hằng số',why:'Em ra 18x = 90. Em đã chuyển số 9 sang vế phải như thế nào?',link:'Chuyển vế phải đổi dấu: 81 − 9 = 72.',re:'Tính lại 81 − 9.'}},
+    gen:{why:'Em trình bày cách khai triển của em nhé?',link:'(a − b)² = a² − 2ab + b².',re:'(9 − x)² bằng gì?'},hint:['(9 − x)² = 81 − 18x + x².']},
+   {c:'MH2',phase:2,q:'Bước 4 · Giải. Tìm x (m).',type:'num',ans:4,tol:0.001,ok:'Đúng. x = 72 : 18 = 4.',
+    w:{6:{code:'F6',d:'Hệ quả của khai triển sai hằng đẳng thức',why:'x = 6 là nghiệm của 2x² = 72. Phương trình ở bước trước là gì?',link:'Ta đã có 18x = 72, đây là phương trình bậc nhất.',re:'Giải 18x = 72.'},0.25:{code:'P1',d:'Chia ngược',why:'Em lấy số nào chia số nào?',link:'ax = b thì x = b : a.',re:'72 : 18 = ?'}},
+    gen:{why:'Em làm thế nào để ra kết quả này?',link:'ax = b (a ≠ 0) thì x = b : a.',re:'72 : 18 bằng bao nhiêu?'},hint:['x = 72 : 18.']},
+   {c:'MH3',phase:4,q:'Bước 5 · Kiểm tra trong thực tế. Phần ngọn bị gãy dài bao nhiêu mét? (kiểm tra lại bằng Pythagore)',type:'num',ans:5,tol:0.001,
+    ok:'Đúng. 4² + 3² = 25 = 5². Chỗ gãy cao 4 m, nhỏ hơn 9 m nên kết quả hợp lí với thực tế.',
+    w:{4:{code:'W',d:'Trả lời chiều cao chỗ gãy thay vì độ dài phần ngọn',why:'4 m là độ dài đoạn nào? Đề bước này hỏi đoạn nào?',link:'Phần ngọn dài 9 − x.',re:'9 − 4 = ?'}},
+    gen:{why:'Em tính phần ngọn thế nào?',link:'Phần ngọn dài 9 − x.',re:'9 − 4 = ?'},hint:['9 − x với x = 4.']}
+  ]},
+ hdt:{title:'Kiểm tra một khẳng định',topic:'hdt',
+  text:'Bạn Nam viết: (x − 5)² = x² − 25.',ask:'Khẳng định của Nam đúng hay sai? Hãy lập luận để thuyết phục Nam.',
+  steps:[
+   {c:'TD2',phase:0,q:'Bước 1 · Dự đoán. Theo em, khẳng định của Nam đúng hay sai?',type:'choice',opts:['Sai','Đúng'],ans:0,
+    ok:'Em dự đoán là sai. Giờ ta cần chứng cứ để thuyết phục Nam.',
+    w:{1:{code:'F6',d:'Nhầm bình phương một hiệu với hiệu hai bình phương',why:'Em đồng ý với Nam. Em có thể nói vì sao em nghĩ (x − 5)² bằng x² − 25 không?',link:'Một cách kiểm tra nhanh một đẳng thức là thay một giá trị cụ thể của x (đặc biệt hóa). Nếu hai vế khác nhau thì đẳng thức sai.',re:'Thay x = 0 vào hai vế. Hai vế có bằng nhau không? Vậy khẳng định của Nam đúng hay sai?'}},
+    gen:{why:'Vì sao em nghĩ vậy?',link:'Thử thay một giá trị cụ thể của x.',re:'Đúng hay sai?'},hint:['Thử x = 0.']},
+   {c:'TD1',phase:0,q:'Bước 2 · Đặc biệt hóa. Thay x = 0, vế trái (0 − 5)² bằng bao nhiêu?',type:'num',ans:25,tol:0,
+    ok:'Đúng. (−5)² = (−5)·(−5) = 25.',
+    w:{'-25':{code:'P3',d:'Tính bình phương của số âm ra số âm',why:'Em ra −25. (−5)² nghĩa là nhân số nào với số nào?',link:'(−5)² = (−5)·(−5). Tích hai số âm là số dương.',re:'(−5)·(−5) bằng bao nhiêu?'},'-10':{code:'F1',d:'Nhầm lũy thừa với phép nhân cho 2',why:'Em ra −10. Em đã tính (−5)² như thế nào?',link:'a² = a·a, không phải 2·a.',re:'(−5)·(−5) bằng bao nhiêu?'}},
+    gen:{why:'Em tính thế nào?',link:'a² = a·a.',re:'(−5)·(−5) = ?'},hint:['(−5)² = (−5)·(−5).']},
+   {c:'TD1',phase:0,q:'Bước 3 · Vế phải. Thay x = 0, 0² − 25 bằng bao nhiêu?',type:'num',ans:-25,tol:0,
+    ok:'Đúng. Vế trái 25, vế phải −25: hai vế khác nhau nên đẳng thức sai. Một ví dụ phản chứng là đủ để bác bỏ.',
+    w:{'25':{code:'P4',d:'Sai dấu khi tính',why:'0² − 25 là phép trừ. Kết quả âm hay dương?',link:'0 − 25 = −25.',re:'0 − 25 = ?'}},
+    gen:{why:'Em tính thế nào?',link:'0² = 0.',re:'0 − 25 = ?'},hint:['0² = 0.']},
+   {c:'GQ3',phase:0,q:'Bước 4 · Sửa lại. (x − 5)² khai triển đúng là gì?',type:'choice',opts:['x² − 10x + 25','x² − 25','x² + 25','x² − 5x + 25'],ans:0,
+    ok:'Đúng. (a − b)² = a² − 2ab + b² với a = x, b = 5.',
+    w:{1:{code:'F6',d:'Nhầm bình phương một hiệu với hiệu hai bình phương',why:'Vừa rồi em đã chứng minh x² − 25 sai. Vì sao em vẫn chọn nó?',link:'x² − 25 là hiệu hai bình phương = (x − 5)(x + 5), khác (x − 5)² = (x − 5)(x − 5).',re:'Nhân (x − 5)(x − 5) ra được gì?'},
+       3:{code:'F6',d:'Thiếu hệ số 2 ở hạng tử giữa',why:'Hạng tử giữa của em là −5x. Em lấy từ đâu?',link:'(a − b)² = a² − 2ab + b², hạng tử giữa có hệ số 2: −2·x·5.',re:'−2·x·5 bằng bao nhiêu?'},
+       2:{code:'F6',d:'Thiếu hạng tử giữa và sai dấu',why:'Em đã nhân (x − 5)(x − 5) chưa? Thử lại nhé.',link:'(a − b)² = a² − 2ab + b².',re:'Hạng tử giữa là gì?'}},
+    gen:{why:'Em chọn vì sao?',link:'(a − b)² = a² − 2ab + b².',re:'Thử thay x = 0 vào đáp án em chọn.'},hint:['Thay x = 0: đáp án đúng phải ra 25.']},
+   {c:'TD3',phase:0,q:'Bước 5 · Thuyết phục. Viết 1–2 câu giải thích cho Nam vì sao Nam sai và cách nhớ đúng.',type:'text',
+    kw:['2ab','10x','thiếu','hạng tử','x = 0','thay','hiệu hai bình phương','(x − 5)(x + 5)','(x-5)(x+5)'],
+    model:'Nam sai vì thay x = 0 thì vế trái bằng 25 còn vế phải bằng −25. Bình phương một hiệu là (a − b)² = a² − 2ab + b², nên (x − 5)² = x² − 10x + 25; còn x² − 25 là hiệu hai bình phương, bằng (x − 5)(x + 5).',
+    ok:'Lập luận của em có chứng cứ (ví dụ phản chứng) và sửa lại được cách làm. Đó là cách thuyết phục người khác bằng toán học.'}
+  ]}
+};
+
+/* ================= LỚP HỌC MẪU ================= */
+const NAMES=['Nguyễn Minh An','Trần Gia Bảo','Lê Khánh Chi','Phạm Đức Duy','Vũ Hà My','Đỗ Quang Huy','Hoàng Mai Linh','Bùi Tuấn Kiệt','Ngô Phương Thảo','Đặng Nhật Nam','Phan Thu Trang','Lý Hoàng Long'];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const BASE={};
+NAMES.forEach((n,i)=>{const lvl=38+rnd()*40;BASE[n]={};IND.forEach(k=>{let v=lvl+(rnd()-.5)*30;if(k.startsWith('MH'))v-=8+(k==='MH3'?10:0)+(k==='MH1.2'?6:0);if(k==='TD3')v-=6;BASE[n][k]=Math.max(12,Math.min(96,Math.round(v)))})});
+const ME=NAMES[0];
+Object.assign(BASE[ME],{'TD1':64,'TD2':55,'TD3':48,'GQ1':70,'GQ2':58,'GQ3':72,'GQ4':46,'MH1.1':61,'MH1.2':44,'MH1.3':50,'MH2':68,'MH3':35});
+const WEEKS=['T1','T2','T3','T4','T5','T6'];
+const HIST={};STRANDS.forEach(s=>s.topics.forEach((t,j)=>{let v=30+((j*13)%25);HIST[t.id]=WEEKS.map((w,i)=>{v=Math.min(92,v+3+((i*7+j*3)%9));return Math.round(v)})}));
+const CLASS_ERR={'F6':14,'P3':11,'W':9,'C18':6,'P16':5,'W8':4,'F8':3,'P1':6};
+const SAMPLE_LOG={
+ 'Trần Gia Bảo':[['cay',2,'F6','Em nghĩ (9 − x)² = 81 − x² giống như nhân phân phối.']],
+ 'Lê Khánh Chi':[['yagi',1,'W','Em tưởng 8 cm thì viết 8 luôn.']],
+ 'Phạm Đức Duy':[['yagi',3,'W','Em ra t = 5 nên ghi 5 giờ.']]
+};
+
+/* ================= LƯU TRỮ ================= */
+const KEY='ai4edu8.v1';
+let S={logs:[],assigned:[],prog:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.logs))S={assigned:[],prog:{},...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const stamp=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const fmt=n=>String(n).replace('.',',');
+
+/* điểm năng lực = nền + dữ liệu trực tiếp của HS đang học */
+function mastery(name){
+ const m={...BASE[name]};
+ if(name===ME)S.logs.forEach(l=>{if(!l.c||l.kind==='reason')return;const d=l.kind==='ok'?(l.att===1?5:2):l.kind==='wrong'?-2:l.kind==='reveal'?-3:0;[l.c,l.c2].filter(Boolean).forEach(k=>{m[k]=Math.max(0,Math.min(100,m[k]+d))})});
+ return m;
+}
+const compAvg=(m,g)=>Math.round(COMP[g].ind.reduce((a,i)=>a+m[i[0]],0)/COMP[g].ind.length);
+const colorOf=v=>v>=75?'var(--ok)':v>=50?'var(--pri)':v>=35?'var(--warn)':'var(--bad)';
+const levelOf=v=>v>=75?'Thành thạo':v>=50?'Đang phát triển':v>=35?'Cần hỗ trợ':'Cần can thiệp';
+const indName=k=>{for(const g in COMP)for(const i of COMP[g].ind)if(i[0]===k)return i[1];return k};
+const short={'TD1':'Thao tác tư duy','TD2':'Lập luận, chứng cứ','TD3':'Giải thích, điều chỉnh','GQ1':'Phát hiện vấn đề','GQ2':'Đề xuất giải pháp','GQ3':'Dùng công cụ toán','GQ4':'Đánh giá, khái quát','MH1.1':'Nhận diện tình huống','MH1.2':'Chuyển hóa thành bài toán','MH1.3':'Thiết lập mô hình','MH2':'Giải trong mô hình','MH3':'Diễn giải, đánh giá'};
+const tag=k=>`<span class="tag ${grpOf(k)}" title="${esc(indName(k))}">${k} · ${short[k]}</span>`;
+
+/* ================= ĐIỀU HƯỚNG ================= */
+const ICON={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+ book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+ wave:'<path d="M3 15c3-3 5 3 9 0s6 3 9 0"/><path d="M3 9l5-4 4 3 4-3 5 4"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+ chart:'<path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',
+ users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c2 .8 3 2.8 3 6"/>',
+ user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+ test:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+};
+const NAV={
+ hs:[['Học tập',[['tong-quan','Bảng tổng hợp','home'],['mach','Mạch kiến thức','map'],['bai-tap','Ngân hàng bài tập','book'],['mo-hinh-hoa','Phòng mô hình hóa','wave'],['gia-su','Học cùng AI','chat'],['tien-bo','Tiến bộ của tôi','chart']]],['Tham khảo',[['khung','Khung năng lực','grid']]]],
+ gv:[['Lớp 8A1',[['lop','Tổng quan lớp','users'],['hoc-sinh','Hồ sơ học sinh','user'],['ra-de','Gợi ý và ra đề','test']]],['Tham khảo',[['bai-tap','Ngân hàng bài tập','book'],['khung','Khung năng lực','grid']]]]
+};
+let role='hs';
+const GV_VIEWS=['lop','hoc-sinh','ra-de'];
+function drawNav(cur){
+ document.getElementById('nav').innerHTML=NAV[role].map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([id,l,ic])=>`<a href="#${id}" class="${id===cur?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg>${l}</a>`).join('')).join('')+`<div class="foot">© 2026 AI4Edu · bản demo</div>`;
+ document.getElementById('r-hs').setAttribute('aria-pressed',role==='hs');
+ document.getElementById('r-gv').setAttribute('aria-pressed',role==='gv');
+ document.getElementById('me-av').textContent=role==='hs'?'MA':'GV';
+ document.getElementById('me-name').textContent=role==='hs'?'Nguyễn Minh An · 8A1':'Giáo viên Toán · 8A1';
+}
+document.getElementById('r-hs').onclick=()=>{role='hs';location.hash='tong-quan';route()};
+document.getElementById('r-gv').onclick=()=>{role='gv';location.hash='lop';route()};
+
+const V=document.getElementById('view');
+const head=(t,p,act='')=>`<div class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${act?`<div class="act">${act}</div>`:''}</div>`;
+let curProb='yagi',curStudent=ME,curTopic='hamso';
+
+function route(){
+ const h=(location.hash||'').slice(1)||(role==='hs'?'tong-quan':'lop');
+ if(GV_VIEWS.includes(h))role='gv';
+ else if(['tong-quan','mach','mo-hinh-hoa','gia-su','tien-bo'].includes(h))role='hs';
+ drawNav(h);
+ (VIEWS[h]||VIEWS['tong-quan'])();
+ V.scrollTop=0;window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+const LMAP={'tong-quan':'home','mach':'strands','bai-tap':'bank','mo-hinh-hoa':'modeling','gia-su':'tutor','tien-bo':'progress','khung':'framework','lop':'class','hoc-sinh':'student','ra-de':'assess'};
+document.getElementById('lang').onclick=e=>{e.preventDefault();location.href='index.html#'+(LMAP[(location.hash||'').slice(1)]||'home')};
+
+/* ================= BIỂU ĐỒ ================= */
+function lineChart(svg,series,labels,opt={}){
+ const draw=()=>{
+  const W=svg.clientWidth||600,H=svg.clientHeight||260,L=40,R=36,T=16,B=30;
+  const min=opt.min??0,max=opt.max??100,X=i=>L+(W-L-R)*(labels.length<2?0:i/(labels.length-1)),Y=v=>T+(H-T-B)*(1-(v-min)/(max-min));
+  let g='';
+  (opt.ticks||[0,25,50,75,100]).forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v)}</text>`});
+  labels.forEach((l,i)=>{g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(l)}</text>`});
+  (opt.hlines||[]).forEach(h=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(h.v)}" y2="${Y(h.v)}" stroke="${h.c}" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-R-4}" y="${Y(h.v)-6}" text-anchor="end" font-size="12" font-weight="700" fill="${h.c}">${esc(h.l)}</text>`});
+  series.forEach(s=>{const pts=s.d.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);if(!pts.length)return;
+   g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="7 6"':''} stroke-linejoin="round"/>`;
+   if(!s.nodot)pts.forEach(p=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--panel)" stroke="${s.c}" stroke-width="2.5"/>`});
+   if(s.end){const p=pts[pts.length-1];g+=`<text x="${p[0]-6}" y="${p[1]-10}" text-anchor="end" font-size="12" font-weight="700" fill="${s.c}">${esc(s.end)}</text>`}});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+ };
+ draw();const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+const bars=(m,keys)=>keys.map(k=>`<div class="row"><span>${tag(k)}</span><div class="bar"><i style="width:${m[k]}%;background:${colorOf(m[k])}"></i></div><span class="n">${m[k]}</span></div>`).join('');
+
+function triangle(m){
+ const a=compAvg(m,'TD'),b=compAvg(m,'GQ'),c=compAvg(m,'MH');
+ const cx=130,cy=128,R=96,P=(ang,r)=>[cx+r*Math.cos(ang),cy+r*Math.sin(ang)];
+ const ang=[-Math.PI/2,Math.PI/6,5*Math.PI/6];
+ const ring=f=>ang.map(t=>P(t,R*f).join(',')).join(' ');
+ const vals=[a,b,c].map((v,i)=>P(ang[i],R*v/100).join(',')).join(' ');
+ return `<svg viewBox="0 0 260 250" class="cycle tri" role="img" aria-label="Ba năng lực: tư duy ${a}, giải quyết vấn đề ${b}, mô hình hóa ${c}">
+ ${[1,.75,.5,.25].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)"/>`).join('')}
+ <polygon points="${vals}" fill="color-mix(in srgb,var(--pri) 22%,transparent)" stroke="var(--pri)" stroke-width="2.5"/>
+ <text x="130" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="var(--td)">Tư duy ${a}</text>
+ <text x="250" y="190" text-anchor="end" font-size="13" font-weight="700" fill="var(--gq)">Giải quyết VĐ ${b}</text>
+ <text x="10" y="190" font-size="13" font-weight="700" fill="var(--mh)">Mô hình hóa ${c}</text></svg>`;
+}
+
+/* ================= CÁC TRANG ================= */
+const VIEWS={};
+
+VIEWS['tong-quan']=()=>{
+ const m=mastery(ME),done=Object.keys(S.prog).filter(k=>S.prog[k]?.done).length;
+ const tries=S.logs.filter(l=>l.kind==='ok'||l.kind==='wrong').length,firstOk=S.logs.filter(l=>l.kind==='ok'&&l.att===1).length;
+ const weak=[...IND].sort((x,y)=>m[x]-m[y]).slice(0,3);
+ const assigned=S.assigned.filter(a=>a.who===ME);
+ V.innerHTML=head('Chào An, hôm nay mình học gì?','Lộ trình được gợi ý từ quá trình làm bài của em và lời nhắn của giáo viên.')+`
+ <section class="card hero">
+  <div class="txt">
+   <span class="tag" style="background:#ffffff26;color:#fff;border:0;align-self:flex-start">Thử thách mô hình hóa của tuần</span>
+   <h2 style="font-size:28px;line-height:1.15">Lũ sông Hồng sau bão Yagi: khi nào nước chạm báo động 3?</h2>
+   <p>Dùng hàm số bậc nhất để dự báo mực nước, rồi đối chiếu với số liệu thật đo tại trạm Long Biên ngày 11/9/2024. Gia sư AI đi cùng em từng bước.</p>
+   <a class="btn" href="#mo-hinh-hoa">Vào phòng mô hình hóa</a>
+  </div>
+  <div class="pic">${riverArt()}</div>
+ </section>
+ <div class="grid g4 sec">
+  <div class="card kpi"><b>${compAvg(m,'MH')}</b><span>Mô hình hóa (trên 100)</span></div>
+  <div class="card kpi"><b>${compAvg(m,'TD')}</b><span>Tư duy và lập luận</span></div>
+  <div class="card kpi"><b>${compAvg(m,'GQ')}</b><span>Giải quyết vấn đề</span></div>
+  <div class="card kpi"><b>${tries?Math.round(firstOk/tries*100)+'%':'–'}</b><span>Đúng ngay lần đầu (${tries} lượt trả lời, ${done} bài xong)</span></div>
+ </div>
+ <div class="grid g2 sec">
+  <div class="card"><h3>Hồ sơ năng lực</h3><p class="s mute">Ba năng lực cốt lõi theo CTPT 2018, tính từ các bước em đã làm.</p>${triangle(m)}</div>
+  <div class="card"><h3>Nên luyện tiếp</h3><p class="s mute">Ba chỉ báo đang thấp nhất của em.</p>${bars(m,weak)}
+   <div class="sec" style="margin-top:18px"><h3>Giáo viên giao</h3>${assigned.length?assigned.map(a=>{const b=BANK.find(x=>x.id===a.pid);return `<div class="alert"><span class="dot" style="background:var(--acc)"></span><div><b>${esc(b.t)}</b><div class="xs mute">${esc(a.note)} · ${esc(a.at)}</div>${b.ai?`<a class="btn sm ghost" style="margin-top:6px" href="#gia-su" data-p="${b.id}">Làm cùng AI</a>`:''}</div></div>`}).join(''):'<p class="s mute">Chưa có bài được giao. Chuyển sang vai Giáo viên để thử giao bài.</p>'}</div>
+  </div>
+ </div>
+ <p class="note">Dữ liệu lớp 8A1 và tên học sinh là dữ liệu mẫu để minh họa.</p>`;
+ V.querySelectorAll('[data-p]').forEach(a=>a.onclick=()=>{curProb=a.dataset.p});
+};
+
+function riverArt(){
+ return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d46c9"/><stop offset="1" stop-color="#4c78f0"/></linearGradient>
+ <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58a4a"/><stop offset="1" stop-color="#8a5a2b"/></linearGradient></defs>
+ <rect width="400" height="260" fill="url(#sky)"/>
+ <path d="M0 70 Q60 40 120 62 T240 58 T400 50 V0 H0z" fill="#163aa8" opacity=".55"/>
+ <g stroke="#cfe0ff" stroke-width="2" opacity=".55">${[...Array(16)].map((_,i)=>`<line x1="${20+i*25}" y1="${10+(i%3)*8}" x2="${10+i*25}" y2="${40+(i%3)*8}"/>`).join('')}</g>
+ <path d="M0 150 L400 150 L400 260 L0 260z" fill="url(#wat)"/>
+ <path d="M0 150 Q50 140 100 150 T200 150 T300 150 T400 150" fill="none" stroke="#e6b47a" stroke-width="3"/>
+ <g fill="#26324f">${[30,58,86,114,142,170,198,226,254,282,310,338,366].map(x=>`<rect x="${x}" y="104" width="6" height="70"/>`).join('')}</g>
+ <path d="M10 106 H395" stroke="#26324f" stroke-width="8"/>
+ <path d="M10 98 H395" stroke="#3a4870" stroke-width="3"/>
+ <g transform="translate(330 40)"><rect x="0" y="0" width="10" height="190" fill="#fff" opacity=".9"/>
+ ${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="10" y="${i*20+4}" width="${i%2?8:14}" height="3" fill="#fff" opacity=".9"/>`).join('')}
+ <rect x="-34" y="76" width="34" height="22" rx="4" fill="#ff5a3c"/><text x="-17" y="91" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">BĐ3</text>
+ <line x1="-40" y1="87" x2="24" y2="87" stroke="#ff5a3c" stroke-width="3" stroke-dasharray="5 4"/></g>
+ <text x="20" y="236" font-size="15" font-weight="700" fill="#fff">h(t) = 11,10 + 0,08t ?</text></svg>`;
+}
+
+VIEWS['mach']=()=>{
+ const m=mastery(ME);
+ V.innerHTML=head('Mạch kiến thức Toán 8','Chương trình GDPT 2018 môn Toán lớp 8 gồm ba mạch. Mỗi chủ đề ghi yêu cầu cần đạt, chương tương ứng trong SGK Kết nối tri thức, mức thành thạo của em và số bài đang có trong kho của nhóm.')+
+ `<div class="grid" style="gap:20px">${STRANDS.map(s=>`<section class="strand"><header style="background:${s.color}"><h2 style="font-size:20px">${s.name}</h2><span class="s">${s.topics.length} chủ đề · kho nhóm ${s.topics.reduce((a,t)=>a+t.bank,0)} bài</span></header>
+ ${s.topics.map(t=>{const v=HIST[t.id][5];return `<div class="topic"><div><b>${t.name}</b> <span class="tag">${t.ch} · KNTT</span>${t.bank?`<span class="tag" style="margin-left:6px">${t.bank} bài trong kho</span>`:`<span class="tag" style="margin-left:6px;color:var(--warn)">Kho chưa có bài</span>`}<ul>${t.y.map(y=>`<li>${y}</li>`).join('')}</ul></div>
+ <div><div class="xs mute" style="display:flex;justify-content:space-between"><span>Thành thạo</span><b style="color:${colorOf(v)}">${v}%</b></div><div class="bar" style="margin-top:6px"><i style="width:${v}%;background:${colorOf(v)}"></i></div><a class="btn sm ghost" style="margin-top:10px;width:100%" href="#tien-bo" data-t="${t.id}">Xem tiến bộ</a></div></div>`}).join('')}</section>`).join('')}</div>
+ <p class="note">Số bài trong kho lấy từ hai file của nhóm (146 + 183 = 329 bài, đều thuộc Đại số). Mức thành thạo là dữ liệu mẫu.</p>`;
+ V.querySelectorAll('[data-t]').forEach(a=>a.onclick=()=>{curTopic=a.dataset.t});
+};
+
+VIEWS['bai-tap']=()=>{
+ V.innerHTML=head('Ngân hàng bài tập','Mỗi bài gắn nhãn theo mạch kiến thức, mức độ (L1–L4), bối cảnh và các chỉ báo năng lực mà bài giúp học sinh rèn luyện.')+
+ `<div class="filters">
+  <select id="f-s" aria-label="Mạch"><option value="">Tất cả mạch</option>${STRANDS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+  <select id="f-c" aria-label="Năng lực"><option value="">Tất cả năng lực</option>${Object.entries(COMP).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
+  <select id="f-l" aria-label="Mức độ"><option value="">Mọi mức độ</option>${['L1','L2','L3','L4'].map(l=>`<option>${l}</option>`).join('')}</select>
+  <select id="f-x" aria-label="Bối cảnh"><option value="">Mọi bối cảnh</option>${[...new Set(BANK.map(b=>b.ctx))].map(x=>`<option>${x}</option>`).join('')}</select>
+ </div><div id="list" class="grid g2"></div>
+ <p class="note">14 bài minh họa do Claude soạn để chạy demo, chưa dùng đề trong kho của nhóm. Ba bài có nút “Làm cùng AI” đã có kịch bản từng bước.</p>`;
+ const draw=()=>{const fs=f('f-s'),fc=f('f-c'),fl=f('f-l'),fx=f('f-x');
+  const L=BANK.filter(b=>(!fs||TOPIC[b.topic].strand.id===fs)&&(!fc||b.c.some(c=>grpOf(c)===fc))&&(!fl||b.lv===fl)&&(!fx||b.ctx===fx));
+  document.getElementById('list').innerHTML=L.length?L.map(b=>{const t=TOPIC[b.topic];return `<article class="card" style="display:flex;flex-direction:column;gap:10px">
+   <div class="tags"><span class="tag" style="background:${t.strand.color};color:#fff;border:0">${t.strand.name}</span><span class="tag">${b.lv}</span><span class="tag">${b.ctx}</span></div>
+   <h3>${b.t}</h3><div class="xs mute">${t.name} · ${t.ch}</div><div class="tags">${b.c.map(tag).join('')}</div>
+   <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap">${b.ai?`<a class="btn sm" href="#gia-su" data-p="${b.id}">Làm cùng AI</a>`:`<span class="xs mute">Kịch bản từng bước sẽ bổ sung sau</span>`}${role==='gv'?`<button class="btn sm ghost" data-g="${b.id}">Giao cho An</button>`:''}</div></article>`}).join(''):'<p class="mute">Không có bài nào khớp bộ lọc.</p>';
+  V.querySelectorAll('[data-p]').forEach(a=>a.onclick=()=>{curProb=a.dataset.p});
+  V.querySelectorAll('[data-g]').forEach(a=>a.onclick=()=>{assign(ME,a.dataset.g,'Giao từ ngân hàng bài tập');a.textContent='Đã giao';a.disabled=true});
+ };
+ const f=id=>document.getElementById(id).value;
+ ['f-s','f-c','f-l','f-x'].forEach(id=>document.getElementById(id).onchange=draw);draw();
+};
+function assign(who,pid,note){S.assigned.push({who,pid,note,at:stamp()});save()}
+
+VIEWS['mo-hinh-hoa']=()=>{
+ curProb='yagi';
+ const P=PROBS.yagi;
+ V.innerHTML=head('Phòng mô hình hóa','Một bài toán thực tế đã xảy ra ở Việt Nam, giải theo quy trình mô hình hóa bốn bước. Mỗi bước gắn với một thành tố của năng lực mô hình hóa.')+
+ `<div class="card" style="margin-bottom:20px"><h3 style="margin-bottom:12px">Quy trình mô hình hóa bốn bước</h3><div class="cyc" id="cyc"></div><p class="note">Ô đỏ đậm là bước em đang làm. Bước 4 có thể quay lại bước 1 nếu mô hình chưa phù hợp.</p></div>
+ <div class="grid g2" style="margin-bottom:20px">
+  <div class="card"><h3>Bối cảnh thật</h3><p style="margin-top:8px">${P.text}</p>
+   <ul class="s" style="padding-left:18px;margin:12px 0 0;color:var(--mute)"><li>Dữ kiện cốt lõi: mực nước 11,10 m lúc 11 giờ, tốc độ lên khoảng 8 cm/h, báo động 3 là 11,50 m.</li><li>Thông tin bối cảnh (nơi bão đổ bộ, mưa lớn) giúp hiểu tình huống nhưng không đưa vào mô hình.</li><li>Giả thiết đơn giản hóa: nước lên đều theo thời gian.</li></ul>
+   <p class="note">Nguồn số liệu: ${P.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}.</p></div>
+  <div class="card"><h3>Mực nước tại trạm Long Biên, ngày 11/9/2024</h3><svg class="chart" id="flood"></svg>
+   <div class="legend"><span style="--c:var(--mh)">Mô hình h = 11,10 + 0,08t</span><span style="--c:var(--pri)">Số liệu đo</span><span style="--c:var(--acc)">Báo động 3</span></div></div>
+ </div><div id="tut"></div>`;
+ drawCycle();drawFlood();
+ renderTutor(document.getElementById('tut'),'yagi');
+};
+function drawCycle(){
+ const el=document.getElementById('cyc');if(!el)return;
+ const st=S.prog.yagi||{i:0},ph=st.done?5:(PROBS.yagi.steps[st.i]?.phase||1);
+ const box=[['Toán học hóa','MH1.1 · MH1.2 · MH1.3','Đọc tình huống, chọn đại lượng, lập công thức'],['Giải bài toán','MH2','Giải phương trình trong mô hình'],['Diễn giải','MH3','Trả kết quả về ngữ cảnh thực tế'],['Đối chiếu, cải tiến','MH3 · TD2','So với số liệu thật, sửa mô hình']];
+ el.innerHTML=box.map((b,i)=>`<div class="${ph===i+1?'on':ph>i+1?'dn':''}"><b>${i+1}. ${b[0]}</b><i>${b[1]}</i><span>${b[2]}</span></div>`).join('');
+}
+function drawFlood(){
+ const svg=document.getElementById('flood');if(!svg)return;
+ const st=S.prog.yagi||{i:0},k=st.done?9:st.i;
+ const labels=['11h','12h','13h','14h','15h','16h','17h','18h','19h'];
+ const model=labels.map((_,i)=>+(11.10+0.08*i).toFixed(2));
+ const real=labels.map((_,i)=>i===0?11.10:(i===6&&k>=4)?11.22:null);
+ const ser=[{d:real,c:'var(--pri)',w:3}];
+ if(k>=2)ser.unshift({d:model,c:'var(--mh)',dash:1,nodot:1});
+ if(k>=3)ser.push({d:labels.map((_,i)=>i===5?11.5:null),c:'var(--mh)',w:3,end:'Mô hình: 16h'});
+ if(k>=5)ser.push({d:labels.map((_,i)=>+(11.10+0.02*i).toFixed(2)),c:'var(--ok)',nodot:1,dash:1,end:'Mô hình cập nhật'});
+ lineChart(svg,ser,labels,{min:11,max:11.8,ticks:[11,11.2,11.4,11.6,11.8],hlines:[{v:11.5,c:'var(--acc)',l:'Báo động 3 · 11,50 m'}]});
+}
+
+VIEWS['gia-su']=()=>{
+ V.innerHTML=head('Học cùng AI','Em trả lời từng bước. Khi em sai, gia sư AI hỏi vì sao em nghĩ vậy, liên hệ lại kiến thức đã học rồi đặt câu hỏi để em tự sửa. Mọi lượt trao đổi được lưu vào hồ sơ học tập.')+
+ `<div class="tabs" role="group" aria-label="Chọn bài">${Object.entries(PROBS).map(([k,p])=>`<button data-k="${k}" aria-pressed="${k===curProb}">${p.title}</button>`).join('')}</div><div id="tut"></div>`;
+ V.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{curProb=b.dataset.k;VIEWS['gia-su']()});
+ renderTutor(document.getElementById('tut'),curProb);
+};
+
+/* ================= GIA SƯ AI ================= */
+let AI=null,aiTried=false;
+async function getAI(){if(aiTried)return AI;aiTried=true;try{AI=window.claude?.use?await window.claude.use('sample'):null}catch(e){AI=null}return AI}
+const TUT={};
+function tstate(pid){if(!TUT[pid]){const p=S.prog[pid]||{};TUT[pid]={i:p.done?PROBS[pid].steps.length:(p.i||0),att:1,mode:'answer',w:null,msgs:[],busy:false,hint:0,done:!!p.done,stat:p.stat||[]};
+ const P=PROBS[pid];TUT[pid].msgs.push({who:'ai',act:'Mở đầu',t:'Mình cùng giải bài này theo từng bước nhé. Em cứ trả lời theo cách em nghĩ, sai cũng không sao: mình sẽ cùng tìm xem chỗ nào chưa ổn.'});
+ if(!TUT[pid].done)TUT[pid].msgs.push({who:'ai',act:'Câu hỏi',t:P.steps[TUT[pid].i].q});}
+ return TUT[pid]}
+function logE(e){S.logs.push({at:stamp(),who:ME,...e});save()}
+
+function renderTutor(box,pid){
+ const P=PROBS[pid],T=tstate(pid),st=P.steps[T.i];
+ const fig=P.fig==='tree'?`<svg viewBox="0 0 240 170" style="width:100%;max-width:300px;display:block;margin:8px auto" role="img" aria-label="Hình cây gãy: thân đứng x mét, ngọn chạm đất cách gốc 3 mét"><line x1="20" y1="150" x2="230" y2="150" stroke="var(--mute)" stroke-width="2"/><line x1="60" y1="150" x2="60" y2="70" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/><line x1="60" y1="70" x2="180" y2="150" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="146" r="14" fill="#3f9b52"/><path d="M60 140 h10 v10" fill="none" stroke="var(--ink)"/><text x="40" y="114" font-size="14" fill="var(--ink)">x</text><text x="120" y="102" font-size="14" fill="var(--ink)">9 − x</text><text x="112" y="166" font-size="14" fill="var(--ink)">3 m</text></svg>`:'';
+ const stepTags=[...new Set(P.steps.flatMap(s=>[s.c,s.c2]).filter(Boolean))];
+ box.innerHTML=`<div class="tutor">
+  <div class="card prob"><div class="tags"><span class="tag">${TOPIC[P.topic].name}</span></div><h2 style="margin-top:10px">${P.title}</h2>
+   <div class="st">${P.text}${fig}<p style="margin-top:10px"><b>${P.ask}</b></p></div>
+   <div class="s mute">Tiến độ: bước ${Math.min(T.i+1,P.steps.length)}/${P.steps.length}</div>
+   <div class="steps">${P.steps.map((s,i)=>`<i class="${T.stat[i]==='ok'?'ok':T.stat[i]?'help':i===T.i?'cur':''}" title="Bước ${i+1}: ${s.c}"></i>`).join('')}</div>
+   <div class="xs mute" style="margin:10px 0 6px">Chỉ báo năng lực bài này rèn luyện</div><div class="tags">${stepTags.map(tag).join('')}</div>
+   ${T.done?`<button class="btn ghost sm" style="margin-top:16px" id="t-reset">Làm lại từ đầu</button>`:''}
+  </div>
+  <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>Gia sư AI</h3><span class="aibadge" id="aib">Đang kết nối…</span></div>
+   <div class="chat" id="chat" aria-live="polite">${T.msgs.map(mm=>`<div class="msg ${mm.who}">${mm.act?`<span class="act">${esc(mm.act)}</span>`:''}${mm.html?mm.t:esc(mm.t)}</div>`).join('')}${T.busy?'<div class="msg ai"><span class="act">AI đang suy nghĩ</span>…</div>':''}</div>
+   <div class="inbox" id="inbox"></div></div></div>`;
+ const chat=box.querySelector('#chat');chat.scrollTop=chat.scrollHeight;
+ getAI().then(a=>{const b=box.querySelector('#aib');if(b){b.textContent=a?'AI thật (Claude) đang bật':'Chế độ kịch bản (chưa có AI)';b.className='aibadge'+(a?' live':'')}});
+ const rs=box.querySelector('#t-reset');if(rs)rs.onclick=()=>{delete S.prog[pid];delete TUT[pid];save();rerender(pid)};
+ const ib=box.querySelector('#inbox');
+ if(T.done){ib.innerHTML=`<p class="s">Em đã hoàn thành bài này. Kết quả đã được cập nhật vào <a href="#tien-bo">Tiến bộ của tôi</a> và gửi về tài khoản giáo viên.</p>`;return}
+ if(T.busy){ib.innerHTML='';return}
+ if(T.mode==='reason'){
+  ib.innerHTML=`<div class="q">Vì sao em nghĩ vậy?</div><div class="chips">${['Em đoán','Em nhớ công thức như vậy','Em tính nhẩm','Em làm giống bài trước'].map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>
+  <textarea id="why" placeholder="Viết suy nghĩ của em, không cần đúng"></textarea><div class="line"><button class="btn" id="send-why">Gửi lí do</button></div>`;
+  ib.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ib.querySelector('#why').value=b.dataset.c});
+  ib.querySelector('#send-why').onclick=()=>sendReason(pid,ib.querySelector('#why').value.trim()||'(em chưa giải thích)');
+  return;
+ }
+ let inp='';
+ if(st.type==='choice')inp=`<div class="choices">${st.opts.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div>`;
+ else if(st.type==='num')inp=`<div class="line"><input id="ans" type="text" inputmode="decimal" placeholder="Nhập số, ví dụ 2,5" autocomplete="off"><button class="btn" id="send">Kiểm tra</button></div>`;
+ else inp=`<textarea id="ans" placeholder="Viết câu trả lời của em"></textarea><div class="line"><button class="btn" id="send">Gửi</button></div>`;
+ ib.innerHTML=`<div class="q">${st.q}</div>${inp}<div class="line"><button class="btn sm ghost" id="hint" ${st.hint&&T.hint<st.hint.length?'':'disabled'}>Gợi ý${st.hint?` (${st.hint.length-T.hint})`:''}</button><span class="xs mute" style="align-self:center">${tag(st.c)}${st.c2?' '+tag(st.c2):''}</span></div>`;
+ ib.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(pid,+b.dataset.o,st.opts[+b.dataset.o]));
+ const s=ib.querySelector('#send'),a=ib.querySelector('#ans');
+ if(s){s.onclick=()=>{const v=a.value.trim();if(v)answer(pid,v,v)};if(st.type==='num')a.onkeydown=e=>{if(e.key==='Enter')s.click()};a.focus({preventScroll:true})}
+ ib.querySelector('#hint').onclick=()=>{T.msgs.push({who:'ai',act:'Gợi ý '+(T.hint+1),t:st.hint[T.hint]});T.hint++;logE({kind:'hint',pid,step:T.i,c:st.c});rerender(pid)};
+}
+function rerender(pid){const b=document.getElementById('tut');if(b)renderTutor(b,pid);drawCycle();drawFlood()}
+const num=v=>{const x=parseFloat(String(v).replace(/\s/g,'').replace('−','-').replace(',','.'));return isNaN(x)?null:x};
+
+async function answer(pid,val,label){
+ const P=PROBS[pid],T=TUT[pid],st=P.steps[T.i];
+ T.msgs.push({who:'hs',t:String(label)});
+ if(st.type==='text'){T.busy=true;rerender(pid);await gradeText(pid,String(val));return}
+ let ok=false,w=null;
+ if(st.type==='choice'){ok=val===st.ans;w=st.w?.[val]}
+ else{const x=num(val);if(x==null){T.msgs.pop();T.msgs.push({who:'sys',t:'Hãy nhập một số, ví dụ 2,5'});return rerender(pid)}
+  ok=Math.abs(x-st.ans)<=st.tol+1e-9;if(!ok&&st.w)for(const k in st.w)if(Math.abs(num(k)-x)<1e-9)w=st.w[k]}
+ if(ok){stepOk(pid);return}
+ T.w=w||{code:'U',d:'Chưa xác định nguyên nhân',...st.gen};T.last=String(label);
+ logE({kind:'wrong',pid,step:T.i,c:st.c,c2:st.c2,att:T.att,ans:String(label),code:T.w.code,d:T.w.d});
+ if(T.att>=3){T.stat[T.i]='reveal';logE({kind:'reveal',pid,step:T.i,c:st.c});T.msgs.push({who:'ai',act:'Xem lời giải bước này',t:'Mình cùng xem đáp án bước này nhé: '+(st.type==='choice'?st.opts[st.ans]:fmt(st.ans))+'. '+st.ok+' Bước này được đánh dấu để ôn lại.'});advance(pid);return}
+ T.msgs.push({who:'ai',act:'Tập trung vào chỗ sai',t:T.w.why});T.mode='reason';rerender(pid);
+}
+function stepOk(pid){const P=PROBS[pid],T=TUT[pid],st=P.steps[T.i];
+ T.stat[T.i]=T.stat[T.i]||(T.att===1?'ok':'help');logE({kind:'ok',pid,step:T.i,c:st.c,c2:st.c2,att:T.att});
+ T.msgs.push({who:'ai',act:T.att===1?'Chính xác':'Em đã tự sửa được',t:st.ok});advance(pid)}
+function advance(pid){const P=PROBS[pid],T=TUT[pid];T.i++;T.att=1;T.hint=0;T.mode='answer';
+ if(T.i>=P.steps.length){T.done=true;const okN=T.stat.filter(x=>x==='ok').length;T.msgs.push({who:'ai',act:'Tổng kết',t:`Em hoàn thành ${P.steps.length} bước, đúng ngay lần đầu ${okN} bước. Những bước em phải sửa đã được ghi vào hồ sơ để giáo viên hỗ trợ thêm.`})}
+ else T.msgs.push({who:'ai',act:'Câu hỏi',t:P.steps[T.i].q});
+ S.prog[pid]={i:T.i,done:T.done,stat:T.stat};save();rerender(pid)}
+
+async function sendReason(pid,why){
+ const P=PROBS[pid],T=TUT[pid],st=P.steps[T.i];
+ T.msgs.push({who:'hs',t:why});logE({kind:'reason',pid,step:T.i,c:st.c,text:why,code:T.w.code});
+ T.busy=true;rerender(pid);
+ const ai=await getAI();let fb=null;
+ if(ai){try{fb=await ai.json(`Bạn là gia sư Toán lớp 8 ở Việt Nam, dạy theo phương pháp gợi mở (Socratic). Xưng "mình", gọi học sinh là "em". Không bao giờ nói đáp án đúng.
+Bài toán: ${P.text} ${P.ask}
+Bước hiện tại (${st.c}: ${indName(st.c)}): ${st.q}
+${st.type==='choice'?'Các lựa chọn: '+st.opts.join(' | '):''}
+Đáp án đúng (bí mật, không được nói ra): ${st.type==='choice'?st.opts[st.ans]:st.ans}
+Học sinh trả lời: ${T.last}
+Chẩn đoán sơ bộ: ${T.w.d} (mã ${T.w.code})
+Học sinh giải thích lí do: """${why}"""
+Kiến thức liên quan: ${T.w.link}
+Hãy trả về JSON đúng dạng {"phan_hoi":"1-2 câu ghi nhận cụ thể suy nghĩ của em và chỉ ra chỗ hiểu chưa đúng","lien_he":"1-2 câu nhắc lại kiến thức đã học liên quan","cau_hoi":"1 câu hỏi ngắn để em tự làm lại bước này","chan_doan":"tối đa 12 từ mô tả nguyên nhân sai cho giáo viên"}. Tiếng Việt, ngắn gọn, thân thiện.`,{modelTier:'quick'})}catch(e){fb=null}}
+ T.busy=false;
+ if(fb&&fb.cau_hoi){
+  T.msgs.push({who:'ai',act:'Phản hồi lí do của em',t:String(fb.phan_hoi||'')});
+  T.msgs.push({who:'ai',act:'Liên hệ kiến thức',t:String(fb.lien_he||T.w.link)});
+  T.msgs.push({who:'ai',act:'Tái tư duy',t:String(fb.cau_hoi)});
+  if(fb.chan_doan)logE({kind:'diag',pid,step:T.i,c:st.c,text:String(fb.chan_doan)});
+ }else{
+  T.msgs.push({who:'ai',act:'Liên hệ kiến thức',t:T.w.link});
+  T.msgs.push({who:'ai',act:'Tái tư duy',t:T.w.re+' Giờ em thử trả lời lại bước này nhé.'});
+ }
+ T.att++;T.mode='answer';rerender(pid);
+}
+async function gradeText(pid,txt){
+ const P=PROBS[pid],T=TUT[pid],st=P.steps[T.i];const ai=await getAI();let r=null;
+ if(ai){try{r=await ai.json(`Bạn là giáo viên Toán lớp 8 chấm một câu trả lời mở. Bài: ${P.text} ${P.ask}
+Câu hỏi: ${st.q}
+Đáp án tham khảo: ${st.model}
+Học sinh viết: """${txt}"""
+Đạt nếu học sinh nêu được ý chính (có lí lẽ hợp lí), không cần đủ mọi ý. Trả về JSON {"dat":true|false,"nhan_xet":"1-2 câu, xưng mình gọi em, khen điểm tốt và nói rõ ý còn thiếu","cau_hoi":"nếu chưa đạt: 1 câu hỏi gợi mở, nếu đạt: chuỗi rỗng"}`,{modelTier:'quick'})}catch(e){r=null}}
+ if(!r){const hit=st.kw.filter(k=>txt.toLowerCase().includes(k.toLowerCase())).length;r={dat:hit>=1||T.att>=2,nhan_xet:hit>=1?'Em đã nêu được ý quan trọng.':'Câu trả lời của em chưa nêu được lí do chính.',cau_hoi:hit>=1?'':(pid==='yagi'?'So sánh 8 cm/h giả định với 2 cm/h đo được: điều gì đã thay đổi theo thời gian?':'Thay x = 0 vào hai vế thì thấy gì? Hạng tử nào bị thiếu?')}}
+ T.busy=false;
+ if(r.dat){T.msgs.push({who:'ai',act:'Nhận xét',t:String(r.nhan_xet)});T.msgs.push({who:'ai',act:'Câu trả lời tham khảo',t:st.model});stepOk(pid)}
+ else{T.w={code:'R',d:'Lập luận chưa đủ chứng cứ'};logE({kind:'wrong',pid,step:T.i,c:st.c,c2:st.c2,att:T.att,ans:txt.slice(0,200),code:'R',d:'Lập luận chưa đủ chứng cứ'});T.att++;
+  T.msgs.push({who:'ai',act:'Nhận xét',t:String(r.nhan_xet)});T.msgs.push({who:'ai',act:'Tái tư duy',t:String(r.cau_hoi||'Em thử bổ sung thêm lí do nhé.')});rerender(pid)}
+}
+
+/* ================= TIẾN BỘ ================= */
+VIEWS['tien-bo']=()=>{
+ const m=mastery(ME);
+ const mine=S.logs.filter(l=>l.who===ME);
+ const errs={};mine.filter(l=>l.kind==='wrong').forEach(l=>{const g=l.code[0];errs[g]=(errs[g]||0)+1});
+ const maxE=Math.max(1,...Object.values(errs));
+ V.innerHTML=head('Tiến bộ của tôi','Mức thành thạo theo từng chủ đề và từng chỉ báo năng lực, tính từ các lượt em làm bài cùng gia sư AI.')+
+ `<div class="card"><div class="tabs" role="group" aria-label="Chủ đề">${STRANDS.flatMap(s=>s.topics).map(t=>`<button data-t="${t.id}" aria-pressed="${t.id===curTopic}">${t.name}</button>`).join('')}</div>
+ <h3 id="tp-title"></h3><svg class="chart" id="prog"></svg><div class="legend"><span style="--c:var(--pri)">Mức thành thạo của em</span><span style="--c:var(--mute)">Trung bình lớp</span></div></div>
+ <div class="grid g2 sec">
+  <div class="card"><h3>12 chỉ báo năng lực</h3>${Object.entries(COMP).map(([g,v])=>`<div class="xs mute" style="margin-top:14px;font-weight:700">${v.name} · ${compAvg(m,g)}</div>${bars(m,v.ind.map(i=>i[0]))}`).join('')}</div>
+  <div class="card"><h3>Loại lỗi của em</h3><p class="s mute">Theo bảng mã lỗi của nhóm (schema v3.1).</p>
+   ${Object.keys(errs).length?Object.entries(errs).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<div class="row"><span>${g} · ${ERRG[g]||'Khác'}</span><div class="bar"><i style="width:${n/maxE*100}%;background:var(--acc)"></i></div><span class="n">${n}</span></div>`).join(''):'<p class="s mute">Chưa có lỗi nào được ghi. Hãy làm một bài trong mục Học cùng AI.</p>'}
+</div>
+ </div><div class="card sec"><h3>Nhật kí học tập gần đây</h3><p class="s mute">Mỗi câu trả lời, lí do em viết và gợi ý em xem đều được lưu lại.</p>${logList(mine.slice(-10).reverse())}</div>`;
+ const draw=()=>{const t=TOPIC[curTopic];document.getElementById('tp-title').textContent=t.name+' · '+t.ch;
+  const d=[...HIST[t.id]],cls=d.map((v,i)=>Math.round(44+i*2.5+(t.id.length%4)*2));const live=S.logs.filter(l=>l.who===ME&&PROBS[l.pid]?.topic===t.id&&(l.kind==='ok'||l.kind==='wrong'));
+  const labels=[...WEEKS];if(live.length){const ok=live.filter(l=>l.kind==='ok').length;labels.push('Hôm nay');d.push(Math.round(Math.min(100,d[5]*.6+ok/live.length*100*.4)));cls.push(cls[5])}
+  lineChart(document.getElementById('prog'),[{d:cls,c:'var(--mute)',w:2,dash:1,nodot:1},{d,c:'var(--pri)',w:3,end:d[d.length-1]+'%'}],labels)};
+ V.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{curTopic=b.dataset.t;V.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ draw();
+};
+function logList(L){
+ if(!L.length)return '<p class="s mute">Chưa có hoạt động.</p>';
+ const txt={ok:'Đúng',wrong:'Sai',reason:'Lí do của HS',hint:'Xem gợi ý',reveal:'Xem lời giải',diag:'AI chẩn đoán'};
+ return `<div class="scroll"><table class="stack"><thead><tr><th>Lúc</th><th>Bài · bước</th><th>Sự kiện</th><th>Chi tiết</th></tr></thead><tbody>${L.map(l=>`<tr><td>${esc(l.at)}</td><td>${esc(PROBS[l.pid]?.title||l.pid)}, bước ${l.step+1}</td><td>${txt[l.kind]||esc(l.kind)}${l.c?' '+tag(l.c):''}</td><td>${l.kind==='wrong'?`<b>${esc(l.code)}</b> ${esc(l.d)}: “${esc(l.ans)}”`:l.text?'“'+esc(l.text)+'”':''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ================= GIÁO VIÊN ================= */
+VIEWS['lop']=()=>{
+ const all=NAMES.map(n=>[n,mastery(n)]);
+ const avg={};IND.forEach(k=>avg[k]=Math.round(all.reduce((a,[,m])=>a+m[k],0)/all.length));
+ const weakI=[...IND].sort((a,b)=>avg[a]-avg[b]).slice(0,3);
+ const errs={...CLASS_ERR};S.logs.filter(l=>l.kind==='wrong').forEach(l=>errs[l.code]=(errs[l.code]||0)+1);
+ const maxE=Math.max(...Object.values(errs));
+ const risk=all.map(([n,m])=>[n,compAvg(m,'MH')]).sort((a,b)=>a[1]-b[1]).slice(0,3);
+ V.innerHTML=head('Tổng quan lớp 8A1','Dữ liệu tổng hợp từ các lượt học sinh làm bài cùng gia sư AI. Ô càng đỏ thì chỉ báo càng cần hỗ trợ, càng xanh lá thì càng vững.')+
+ `<div class="grid g4"><div class="card kpi"><b>${NAMES.length}</b><span>Học sinh</span></div>${Object.keys(COMP).map(g=>`<div class="card kpi"><b style="color:var(--${g.toLowerCase()})">${Math.round(all.reduce((a,[,m])=>a+compAvg(m,g),0)/all.length)}</b><span>${COMP[g].name}, trung bình lớp</span></div>`).join('')}</div>
+ <div class="card sec"><h3>Bản đồ nhiệt năng lực</h3><p class="s mute">Chọn tên học sinh để mở hồ sơ.</p>
+ <div class="scroll" style="margin-top:10px"><table class="heat"><thead><tr><th>Học sinh</th>${IND.map(k=>`<th title="${esc(indName(k))}">${k}</th>`).join('')}</tr></thead><tbody>
+ ${all.map(([n,m])=>`<tr><td><a href="#hoc-sinh" data-n="${esc(n)}">${esc(n)}</a>${n===ME?' <span class="tag">đang học</span>':''}</td>${IND.map(k=>`<td class="c" style="background:hsl(${Math.round(m[k]*1.25)} 75% 50% / .32)">${m[k]}</td>`).join('')}</tr>`).join('')}
+ <tr><td><b>Trung bình</b></td>${IND.map(k=>`<td class="c"><b>${avg[k]}</b></td>`).join('')}</tr></tbody></table></div></div>
+ <div class="grid g2 sec">
+  <div class="card"><h3>Cảnh báo cần chú ý</h3>
+   ${weakI.map(k=>`<div class="alert"><span class="dot" style="background:var(--bad)"></span><div><b>Cả lớp yếu ở ${k} · ${short[k]} (trung bình ${avg[k]})</b><div class="s mute">${indName(k)}</div></div></div>`).join('')}
+   ${risk.map(([n,v])=>`<div class="alert"><span class="dot" style="background:var(--warn)"></span><div><b>${esc(n)}: mô hình hóa ${v}/100</b><div class="s mute">${levelOf(v)}. Nên giao thêm bài có bối cảnh thực tế ở mức L2.</div></div></div>`).join('')}
+  </div>
+  <div class="card"><h3>Lỗi hay gặp trong lớp</h3><p class="s mute">Mã lỗi theo schema v3.1 của nhóm.</p>
+   ${Object.entries(errs).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([c,n])=>`<div class="row"><span><b>${esc(c)}</b> · ${ERRG[c[0]]||''}</span><div class="bar"><i style="width:${n/maxE*100}%;background:var(--acc)"></i></div><span class="n">${n}</span></div>`).join('')}
+  </div></div>
+ <p class="note">Học sinh và điểm số là dữ liệu mẫu. Riêng hàng “Nguyễn Minh An” thay đổi theo những gì em làm ở vai Học sinh.</p>`;
+ V.querySelectorAll('[data-n]').forEach(a=>a.onclick=()=>{curStudent=a.dataset.n});
+};
+
+VIEWS['hoc-sinh']=()=>{
+ const n=curStudent,m=mastery(n);
+ const weak=[...IND].sort((a,b)=>m[a]-m[b]).slice(0,3),strong=[...IND].sort((a,b)=>m[b]-m[a]).slice(0,3);
+ const L=n===ME?S.logs.filter(l=>l.who===ME):(SAMPLE_LOG[n]||[]).map(([pid,step,code,text])=>({at:'mẫu',pid,step,kind:'reason',c:PROBS[pid].steps[step].c,text:`[${code}] ${text}`}));
+ const sug=BANK.filter(b=>b.c.some(c=>weak.includes(c))).slice(0,3);
+ V.innerHTML=head('Hồ sơ học sinh',`Điểm mạnh, điểm yếu theo từng chỉ báo và toàn bộ trao đổi giữa học sinh với gia sư AI.`,`<select id="pick" aria-label="Chọn học sinh">${NAMES.map(x=>`<option ${x===n?'selected':''}>${esc(x)}</option>`).join('')}</select>`)+
+ `<div class="grid g2"><div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:52px;height:52px;font-size:18px">${esc(n.split(' ').slice(-2).map(w=>w[0]).join(''))}</div><div><h2>${esc(n)}</h2><div class="s mute">Lớp 8A1</div></div></div>${triangle(m)}</div>
+ <div class="card"><h3>Mạnh nhất</h3>${bars(m,strong)}<h3 style="margin-top:18px">Cần hỗ trợ</h3>${bars(m,weak)}</div></div>
+ <div class="grid g2 sec"><div class="card"><h3>Gợi ý hỗ trợ</h3><p class="s mute">Bài trong ngân hàng nhắm đúng chỉ báo yếu của em.</p>
+  ${sug.map(b=>`<div class="alert"><span class="dot" style="background:var(--pri)"></span><div style="flex:1"><b>${b.t}</b><div class="tags" style="margin-top:6px">${b.c.filter(c=>weak.includes(c)).map(tag).join('')}</div></div><button class="btn sm ghost" data-g="${b.id}">Giao bài</button></div>`).join('')}</div>
+  <div class="card"><h3>Trao đổi với gia sư AI</h3><p class="s mute">Lí do học sinh tự giải thích khi làm sai giúp giáo viên hiểu cách em nghĩ.</p>${logList(L.slice(-10).reverse())}</div></div>`;
+ document.getElementById('pick').onchange=e=>{curStudent=e.target.value;VIEWS['hoc-sinh']()};
+ V.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{assign(n,b.dataset.g,'Giáo viên giao theo chỉ báo yếu');b.textContent='Đã giao';b.disabled=true});
+};
+
+VIEWS['ra-de']=()=>{
+ const all=NAMES.map(n=>mastery(n));const avg={};IND.forEach(k=>avg[k]=all.reduce((a,m)=>a+m[k],0)/all.length);
+ const need={};IND.forEach(k=>need[k]=100-avg[k]);const tot=Object.values(need).reduce((a,b)=>a+b,0);
+ const share=g=>Math.round(COMP[g].ind.reduce((a,i)=>a+need[i[0]],0)/tot*100);
+ const sorted=[...IND].sort((a,b)=>need[b]-need[a]);
+ const groups=[['Nhóm cần can thiệp',v=>v<45],['Nhóm đang phát triển',v=>v>=45&&v<65],['Nhóm thành thạo',v=>v>=65]];
+ V.innerHTML=head('Gợi ý và định hướng ra đề','Tỉ trọng đề kiểm tra được đề xuất theo mức độ hụt của cả lớp ở từng chỉ báo: chỉ báo càng yếu thì càng nhiều câu.')+
+ `<div class="grid g3">${Object.keys(COMP).map(g=>`<div class="card kpi"><b style="color:var(--${g.toLowerCase()})">${share(g)}%</b><span>Tỉ trọng câu hỏi ${COMP[g].name.toLowerCase()}</span></div>`).join('')}</div>
+ <div class="card sec"><h3>Đề 15 phút đề xuất (10 câu)</h3><div class="scroll"><table><thead><tr><th>Chỉ báo</th><th>Trung bình lớp</th><th>Số câu</th><th>Dạng câu gợi ý</th></tr></thead><tbody>
+ ${sorted.slice(0,5).map((k,i)=>`<tr><td>${tag(k)}</td><td>${Math.round(avg[k])}</td><td><b>${[3,2,2,2,1][i]}</b></td><td>${k.startsWith('MH')?'Bài có bối cảnh thực tế, có bước diễn giải kết quả':k.startsWith('TD')?'Đúng/sai có giải thích, tìm phản ví dụ':'Bài nhiều bước, chọn cách giải'}</td></tr>`).join('')}
+ </tbody></table></div></div>
+ <div class="card sec"><h3>Chia nhóm hỗ trợ theo năng lực mô hình hóa</h3><div class="grid g3" style="margin-top:12px">
+ ${groups.map(([t,f])=>{const ns=NAMES.filter(n=>f(compAvg(mastery(n),'MH')));return `<div><b>${t}</b> <span class="tag">${ns.length} HS</span><ul class="s" style="padding-left:18px">${ns.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}).join('')}
+ </div></div>`;
+};
+
+/* ================= KHUNG NĂNG LỰC ================= */
+VIEWS['khung']=()=>{
+ V.innerHTML=head('Khung năng lực và schema gắn nhãn','Ba năng lực cốt lõi theo Chương trình GDPT 2018, chia thành 12 chỉ báo, đối chiếu với Cambridge Lower Secondary, chuẩn thực hành toán (SMP) mà Reveal Math dùng, và PISA.')+
+ Object.entries(COMP).map(([g,v])=>`<div class="card sec" style="margin-top:0;margin-bottom:20px"><h2 style="color:var(--${g.toLowerCase()})">${v.name}</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Mã</th><th>Chỉ báo (theo CTPT 2018)</th><th>Cambridge TWM</th><th>CCSS SMP</th><th>PISA</th></tr></thead><tbody>
+ ${v.ind.map(i=>`<tr><td><b>${i[0]}</b></td><td>${i[1]}</td><td>${i[2]}</td><td>${i[3]}</td><td>${i[4]}</td></tr>`).join('')}</tbody></table></div>
+ ${g==='MH'?'<p class="note">MH1 được tách thành ba thành tố (1.1–1.3) theo khung trong khóa luận: nhận diện, chuyển hóa, thiết lập mô hình. Quy trình bốn bước dựa theo Nguyễn Danh Nam (2015).</p>':''}</div>`).join('')+
+ `<div class="grid g2"><div class="card"><h3>Kho 329 bài của nhóm: ước tính độ phủ</h3><p class="s mute">Phân loại sơ bộ theo quy tắc (từ cognitive_skills và tên dạng bài), chưa phải nhãn chính thức.</p>
+  ${[['Giải quyết vấn đề là chính',237,'var(--gq)'],['Có yếu tố mô hình hóa',78,'var(--mh)'],['Tư duy, lập luận là chính',14,'var(--td)']].map(([l,n,c])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${n/329*100}%;background:${c}"></i></div><span class="n">${n}</span></div>`).join('')}
+  <p class="s" style="margin-top:12px">Kho mới có mạch Số và Đại số. Hai mạch Hình học và Đo lường, Thống kê và Xác suất chưa có bài; số bài thiên về lập luận (TD) còn rất ít.</p></div>
+ <div class="card"><h3>Đề xuất mở rộng schema v3.1</h3><p class="s mute">Thêm nhãn năng lực ở cấp bài và cấp bước, giữ nguyên các trường cũ.</p>
+ <div style="display:flex;justify-content:flex-end"><button class="btn sm ghost" id="cp">Sao chép</button></div><pre id="js">${esc(JSON.stringify({
+  competency_tags:[{code:'MH1.3',role:'primary'},{code:'MH3',role:'secondary'},{code:'TD2',role:'secondary'}],
+  framework_alignment:{cambridge_twm:['Characterising','Critiquing'],ccss_smp:['SMP4'],pisa_process:'Formulate'},
+  context:{type:'real_vn',event:'Lũ sông Hồng sau bão Yagi, 9/2024',source_url:'https://…',simplifying_assumptions:['nước lên đều']},
+  steps:[{step:2,competency:'MH1.3',modeling_phase:'mathematise'},{step:6,competency:'MH3',modeling_phase:'validate',answer_type:'open'}]},null,2))}</pre></div></div>`;
+ document.getElementById('cp').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('js').textContent);e.target.textContent='Đã sao chép'}catch(x){e.target.textContent='Không sao chép được'}};
+};
+
+route();
+}
+</script>
+</body>
+</html>
